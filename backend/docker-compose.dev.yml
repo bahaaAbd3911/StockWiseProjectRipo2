@@ -1,13 +1,26 @@
-# Development database: PostgreSQL 18 in Docker, for running the project on
-# your own computer (the production stack is docker-compose.yml).
+# Development stack: PostgreSQL 18 and the Go API in Docker, for running the
+# project on your own computer (the production stack is docker-compose.yml).
+# The React app still runs on Windows with "npm run dev" and passes /api to
+# the API on port 8080.
 #
-#   docker compose -f docker-compose.dev.yml up -d     # start (also after a reboot it restarts itself)
-#   docker compose -f docker-compose.dev.yml stop      # stop; the data stays in the volume
+#   docker compose -f docker-compose.dev.yml up -d          # start both (they restart after a reboot)
+#   docker compose -f docker-compose.dev.yml restart api    # after changing Go code
+#   docker compose -f docker-compose.dev.yml logs -f api    # the API's log (emails are printed here)
+#   docker compose -f docker-compose.dev.yml stop           # stop; the data stays in the volume
 #
-# Reachable only from this computer, on port 5433 (5432 is left to a
-# PostgreSQL installed on Windows, if any). The password comes from
-# DEV_DB_PASSWORD in backend/.env, which docker compose reads automatically;
-# DATABASE_URL in the same file points the API at it:
+# Why the API runs in Docker too: on some Windows PCs connections to
+# localhost stall for seconds at a time. The API makes many database queries
+# per page; inside Docker's network they take well under a millisecond and
+# never touch Windows networking. Only one hop per request (browser -> API)
+# is left on Windows.
+#
+# Settings: the API reads backend/.env like "go run" on Windows does, except
+# DATABASE_URL, which is set here to reach the database inside Docker ("db").
+# The password comes from DEV_DB_PASSWORD in backend/.env (docker compose
+# reads that file automatically).
+#
+# The database is also reachable from Windows on port 5433 (for the migration
+# tool, the tests, or a database client):
 #   DATABASE_URL=postgres://postgres:<DEV_DB_PASSWORD>@localhost:5433/ecommerce?sslmode=disable
 #
 # The data lives in the Docker volume "stockwise-dev_pgdata". Deleting that
@@ -32,5 +45,28 @@ services:
       timeout: 5s
       retries: 20
 
+  # The API, built from this folder with "go run" (no image to rebuild:
+  # "restart api" picks up code changes). Compiled packages are cached in
+  # volumes, so restarts after the first take seconds.
+  api:
+    image: golang:1.27.4
+    restart: unless-stopped
+    working_dir: /src
+    command: go run ./cmd/api
+    environment:
+      DATABASE_URL: postgres://postgres:${DEV_DB_PASSWORD:?set DEV_DB_PASSWORD in backend/.env}@db:5432/ecommerce?sslmode=disable
+      GOFLAGS: -buildvcs=false
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - .:/src # the code, and data/uploads for uploaded images
+      - gomod:/go/pkg/mod
+      - gocache:/root/.cache/go-build
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:
+  gomod:
+  gocache:

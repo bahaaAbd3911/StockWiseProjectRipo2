@@ -6,20 +6,53 @@
 - Node.js and npm
 - PostgreSQL, running locally (or a cloud database such as Neon)
 
-## The development database (PostgreSQL in Docker)
+## The recommended setup: database and API in Docker
 
-The recommended local database runs in Docker (`backend/docker-compose.dev.yml`):
-nothing to install on Windows, the same PostgreSQL 18 as production and CI,
-and it can be reset without touching anything else.
+`backend/docker-compose.dev.yml` runs **PostgreSQL 18 and the Go API** in
+Docker; only the React app runs on Windows. This setup has three advantages:
+
+- nothing to install but Docker;
+- the same PostgreSQL as production and CI;
+- the API's database queries stay inside Docker's network, so they never
+  hit the Windows localhost stalls described below. On this project's PC,
+  requests took 4–6 ms instead of 0.3–2.5 s.
 
 ```powershell
 cd backend
-# once: add a random password to .env
+# once: add to .env
 #   DEV_DB_PASSWORD=<random letters and digits>
 #   DATABASE_URL=postgres://postgres:<that password>@localhost:5433/ecommerce?sslmode=disable
-docker compose -f docker-compose.dev.yml up -d    # start (restarts itself after a reboot)
+docker compose -f docker-compose.dev.yml up -d    # database + API (both restart after a reboot)
 go run ./cmd/migrate up                           # create / update the tables
+
+# in a second terminal
+cd Front-End
+npm install
+npm run dev                                       # the shop on http://localhost:5173
 ```
+
+The commands you'll use day to day:
+
+| Need | Command (in `backend`) |
+|---|---|
+| after changing Go code | `docker compose -f docker-compose.dev.yml restart api` (it recompiles; seconds after the first time) |
+| the API's log, including printed emails | `docker compose -f docker-compose.dev.yml logs -f api` |
+| stop everything (data is kept) | `docker compose -f docker-compose.dev.yml stop` |
+
+How the setup works:
+
+- **Settings.** The API container reads `backend/.env` like `go run`
+  does, except `DATABASE_URL`, which the compose file points at the database
+  inside Docker. The `DATABASE_URL` in `.env` (port 5433) is for Windows
+  tools: the migration tool, the tests, a database client.
+- **Images.** Uploaded images stay in `backend/data/uploads`, shared with
+  the container.
+- **Docker Desktop must be running.** After a reboot, start it, and the
+  database and API come back by themselves.
+- **Running the API on Windows instead** (`go run ./cmd/api`) still works:
+  stop the container first (`... stop api`), because both use port 8080.
+
+About the database:
 
 - It listens only on this computer, on port **5433**. Port 5432 is left
   free for a PostgreSQL installed on Windows.
