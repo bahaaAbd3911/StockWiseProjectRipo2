@@ -31,6 +31,61 @@ npm install
 npm run dev                                       # the shop on http://localhost:5173
 ```
 
+**The easy way: double-click `Start StockWise.cmd`** in the project folder.
+It starts Docker Desktop if needed, then the database and the API, waits
+until the API answers, starts the website in its own window (close that
+window to stop it) and opens the browser. It's safe to run again: it only
+starts what isn't running. If something fails, it says what to do. It
+needs no settings change, because the `.cmd` file runs
+`start-stockwise.ps1` with the execution policy relaxed for that one run.
+
+Two more double-click files sit next to it:
+
+| File | What it does |
+|---|---|
+| `Backup StockWise.cmd` | writes **one zip** to `backups\`. It contains the database (checked readable before it is kept), the uploaded images, and a copy of `backend\.env`. **The zip contains passwords and customer data:** keep it private. `backups/` is ignored by git |
+| `Setup StockWise.cmd` | prepares a PC, see the steps below |
+
+What the setup does, in order:
+
+1. Checks that Docker and Node.js are there.
+2. Asks for a backup zip in a file dialog. Cancel gives an empty shop.
+3. Takes `backend\.env` from the backup, or creates one with new random
+   passwords. An existing `.env` is kept.
+4. Restores the database and images. It first recreates the
+   `stockwise_app` role, which backups don't contain.
+5. Brings the database up to the current version and starts everything.
+
+**It never overwrites a database that already has data unless you type
+`replace`.** All three files were tested on 2026-11-30:
+
+- a restore into a copy;
+- the refusal to overwrite;
+- an empty setup with a generated `.env`.
+
+### Moving to another PC
+
+1. **On the new PC**, install Docker Desktop (start it once), Node.js (LTS)
+   and Git. Go is not needed: the API compiles inside Docker.
+2. Get the code:
+
+   ```
+   git clone https://github.com/bahaaAbd3911/StockWiseProjectRipo2.git
+   ```
+
+3. **On the old PC**, double-click `Backup StockWise.cmd`. Carry the zip
+   over on a USB stick or through a private cloud folder, never by email or
+   chat.
+4. **On the new PC**, double-click `Setup StockWise.cmd` and choose the zip.
+
+Afterwards, keep in mind:
+
+- **The two PCs don't share data.** Git moves code only. Treat one PC as
+  the real one, or make a new backup each time you switch.
+- **Before working, `git pull`; afterwards, commit and push.** On a new PC,
+  set `git config user.name` and `user.email` once.
+- **Ports 5173, 8080 and 5433 must be free.**
+
 The commands you'll use day to day:
 
 | Need | Command (in `backend`) |
