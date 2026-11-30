@@ -35,7 +35,9 @@ npm run dev                                       # the shop on http://localhost
 It starts Docker Desktop if needed, then the database and the API, waits
 until the API answers, starts the website in its own window (close that
 window to stop it) and opens the browser. It's safe to run again: it only
-starts what isn't running. If something fails, it says what to do. It
+starts what isn't running. When the website's packages changed (for
+example after `git pull` brought a Dependabot update), it installs the new
+versions before starting the website. If something fails, it says what to do. It
 needs no settings change, because the `.cmd` file runs
 `start-stockwise.ps1` with the execution policy relaxed for that one run.
 

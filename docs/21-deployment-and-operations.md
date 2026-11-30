@@ -17,7 +17,7 @@ the internal Docker network.
 | Image | Built from | Contents |
 |---|---|---|
 | API | `backend/Dockerfile` | stage 1 compiles static `api`, `migrate`, `platform` binaries; stage 2 is `distroless/static:nonroot`: no shell, no package manager, an unprivileged user, only the binaries, the SQL migrations and CA certificates; a `HEALTHCHECK` runs `api healthcheck` |
-| web | `backend/deploy/Dockerfile.web` | stage 1 builds the React app with Node 22; stage 2 is `caddy:2-alpine` with the files in `/srv` and the Caddyfile |
+| web | `backend/deploy/Dockerfile.web` | stage 1 builds the React app with Node 26 (the same version CI tests with); stage 2 is `caddy:2-alpine` with the files in `/srv` and the Caddyfile |
 
 **Why distroless?** An attacker who found a hole in the API would land in a
 container with no shell and no tools to work with.

@@ -109,18 +109,38 @@ Say "ready"
 
 # ---- 3. Website ----
 Step "Website"
+# The installed packages must match package-lock.json (the exact versions the
+# project uses). After each install its fingerprint is saved in node_modules;
+# when the file changes (e.g. a Dependabot update arrived with git pull), the
+# packages are installed again.
+$lockFile = Join-Path $frontend 'package-lock.json'
+$modules = Join-Path $frontend 'node_modules'
+$stampFile = Join-Path $modules '.stockwise-installed'
+function Get-LockHash { (Get-FileHash -Path $lockFile -Algorithm SHA256).Hash }
+$packagesCurrent = (Test-Path $modules) -and (Test-Path $stampFile) -and
+    ((Get-Content $stampFile -Raw).Trim() -eq (Get-LockHash))
+
 if (Test-Url $shopUrl) {
     Say "already running"
+    if (-not $packagesCurrent) {
+        Write-Host "  Note: the website's packages changed (for example after git pull). Close the" -ForegroundColor Yellow
+        Write-Host "  'StockWise website' window and run this again to install them." -ForegroundColor Yellow
+    }
 } else {
     if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
         Fail "Node.js is not installed. Install it from nodejs.org, then run this again."
     }
-    if (-not (Test-Path (Join-Path $frontend 'node_modules'))) {
-        Say "installing the website's packages (first time only, a few minutes)"
+    if (-not $packagesCurrent) {
+        if (Test-Path $modules) {
+            Say "the website's packages changed - installing the new versions (a minute or two)"
+        } else {
+            Say "installing the website's packages (first time only, a few minutes)"
+        }
         Push-Location $frontend
-        $ok = (Invoke-Native { npm install }) -eq 0
+        $ok = (Invoke-Native { npm install --no-audit --no-fund }) -eq 0
         Pop-Location
         if (-not $ok) { Fail "npm install failed. Check your internet connection and run this again." }
+        Set-Content -Path $stampFile -Value (Get-LockHash) -Encoding ASCII
     }
     Say "starting it in its own window (close that window to stop the website)"
     Start-Process powershell -WorkingDirectory $frontend -ArgumentList @(
