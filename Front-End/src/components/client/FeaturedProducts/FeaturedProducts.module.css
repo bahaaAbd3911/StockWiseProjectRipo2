@@ -1,0 +1,263 @@
+/* Home page banner: a slider of featured products. Same width and soft panel
+   colour as the store banner it replaces. */
+.slider {
+    position: relative;
+    width: min(1300px, 94%);
+    margin: 10px auto 20px;
+}
+
+.track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    border-radius: 15px;
+    scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+    display: none;
+}
+
+.track:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 380px;
+    background-color: var(--color-primary-soft);
+    color: var(--color-text);
+}
+
+.dark {
+    background-color: #3c495ad4;
+}
+
+.info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding: 36px 48px 56px;
+}
+
+.info h2 {
+    margin: 0;
+    font-size: clamp(26px, 3.2vw, 40px);
+    line-height: 1.15;
+}
+
+.info p {
+    margin: 0;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.badges span {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.featuredTag {
+    background: var(--color-surface);
+    color: var(--color-primary);
+}
+
+.saleTag {
+    background: #dc2626;
+    color: #fff;
+}
+
+.newTag {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.price {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.price strong {
+    font-size: 28px;
+    color: var(--color-primary);
+}
+
+.price s {
+    color: var(--color-text-muted);
+    font-size: 17px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.primary {
+    border: none;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.primary:hover {
+    background: var(--color-primary-hover);
+}
+
+.secondary {
+    border: 1.5px solid var(--color-primary);
+    background: transparent;
+    color: var(--color-primary);
+}
+
+.secondary:hover:not(:disabled) {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.secondary:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.image {
+    position: relative;
+    min-height: 260px;
+    background: var(--color-surface);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    color: var(--color-text-muted);
+    font-size: 64px;
+}
+
+.image img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Arrows on the sides, dots at the bottom. */
+.arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    z-index: 2;
+    transition: background 0.2s, color 0.2s;
+}
+
+.arrow:hover {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.prev {
+    left: -14px;
+}
+
+.next {
+    right: -14px;
+}
+
+.dots {
+    position: absolute;
+    bottom: 16px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.dot,
+.dotActive {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border-radius: 999px;
+    border: none;
+    background: color-mix(in srgb, var(--color-text) 25%, transparent);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: width 0.2s, background 0.2s;
+}
+
+.dotActive {
+    width: 26px;
+    background: var(--color-primary);
+}
+
+/* Phones: photo on top, text below. */
+@media (max-width: 760px) {
+    .slide {
+        grid-template-columns: 1fr;
+        grid-template-rows: 220px auto;
+    }
+
+    .image {
+        order: -1;
+        min-height: 220px;
+    }
+
+    .info {
+        padding: 20px 20px 48px;
+    }
+
+    .prev {
+        left: 6px;
+    }
+
+    .next {
+        right: 6px;
+    }
+
+    .arrow {
+        top: 110px;
+    }
+}

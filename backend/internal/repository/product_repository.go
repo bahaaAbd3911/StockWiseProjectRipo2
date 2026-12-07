@@ -18,11 +18,25 @@ func NewProductRepository(db *sql.DB) *ProductRepository { return &ProductReposi
 // productSorts maps the ?sort= values to ORDER BY clauses. Only these fixed
 // strings are ever put into the SQL, so sorting cannot be used for injection.
 var productSorts = map[string]string{
+	"featured":   featuredScoreSQL + " DESC, p.created_at DESC, p.id DESC",
 	"newest":     "p.created_at DESC, p.id DESC",
 	"price_asc":  effectivePriceSQL + " ASC, p.id", // final price, including live offers
 	"price_desc": effectivePriceSQL + " DESC, p.id",
 	"name":       "p.name ASC, p.id",
 }
+
+// featuredScoreSQL is the "featured" order (home page): products that are on
+// sale or new come first.
+//
+//	score = discount in % (the price the customer really pays: the product's
+//	        own discount or a live offer, whichever is lower)
+//	      + newness: 30 points on the day it was added, one less each day,
+//	        0 after 30 days
+//
+// So a 20%-off product added this week (20 + ~27) beats an old 10%-off one
+// (10), and a brand-new full-price product (30) still shows up.
+const featuredScoreSQL = `(CASE WHEN p.price > 0 THEN (p.price - ` + effectivePriceSQL + `) * 100 / p.price ELSE 0 END
+	+ GREATEST(0, 30 - FLOOR(EXTRACT(EPOCH FROM (NOW() - p.created_at)) / 86400)))`
 
 // IsValidSort reports whether s is an accepted ?sort= value.
 func IsValidSort(s string) bool {

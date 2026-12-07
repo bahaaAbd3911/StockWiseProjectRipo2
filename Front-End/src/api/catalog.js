@@ -7,6 +7,12 @@ export const fetchProducts = async (admin = false) =>
   (await fetchAll(admin ? "/api/admin/products" : "/api/products")).map(toProduct);
 
 // Admins also get switched-off categories.
+// Featured products for the home page, in the backend's "featured" order:
+// real discount in % (own discount or live offer) + newness (30 points on the
+// day a product is added, one less per day). In-stock products only.
+export const fetchFeaturedProducts = async (limit = 8) =>
+  ((await api(`/api/products?sort=featured&in_stock=true&limit=${limit}`)).items ?? []).map(toProduct);
+
 export const fetchCategories = async (admin = false) =>
   (await api(admin ? "/api/admin/categories" : "/api/categories")).map(toCategory);
 

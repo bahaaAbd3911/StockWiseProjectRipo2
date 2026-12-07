@@ -1,31 +1,58 @@
+/* One row: logo | search (stretches) | buttons at the end (top right; top
+   left in Arabic, which mirrors the row). */
 .SearchBarContainerClass {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 20px;
-    padding: 20px;
-    flex-wrap: wrap;
-    /* margin-top: 100px; */
+    gap: 24px;
+    padding: 16px 24px;
 }
 
 .inputContainerClass {
-    width: 80%;
+    position: relative;
+    flex: 1 1 auto;
+    max-width: 620px;
+}
+
+/* The magnifying glass inside the box. */
+.inputContainerClass > i {
+    position: absolute;
+    inset-inline-start: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-muted);
+    pointer-events: none;
 }
 
 .inputContainerClass input {
     width: 100%;
-    height: 40px;
-    padding: 10px 5px;
+    height: 44px;
+    padding: 0 16px 0 44px;
     font-size: 15px;
-    border-radius: 5px;
-    background-color: var(--color-bg);
-    border: none;
+    border-radius: 999px;
+    background-color: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     color: var(--color-text);
     min-width: 200px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.SearchBarLangIsArbContainerClass .inputContainerClass input {
+    padding: 0 44px 0 16px;
+}
+
+.inputContainerClass input::placeholder {
+    color: var(--color-text-muted);
+}
+
+.inputContainerClass input:hover {
+    border-color: var(--color-primary);
 }
 
 .inputContainerClass input:focus {
     outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent);
 }
 
 .SearchBarContainerClass>div {
@@ -45,6 +72,9 @@
 }
 
 .cartAndFavoriteContainerClass>div {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     cursor: pointer;
     transition: all 0.3s;
 }
@@ -74,43 +104,14 @@
     position: relative;
 }
 
-.heartLoveClass span {
-    height: 15px;
-    width: 15px;
-    border-radius: 50%;
-    background-color: var(--mainButtonColor);
-    position: absolute;
-    top: -25%;
-    left: 60%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 10px;
-    color: var(--color-on-primary);
-    background-color: red;
-}
 
-.shoppingCartClass span {
-    height: 15px;
-    width: 15px;
-    border-radius: 50%;
-    background-color: var(--mainButtonColor);
-    position: absolute;
-    top: -25%;
-    left: 60%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 10px;
-    color: var(--color-on-primary);
-    background-color: red;
-}
+
+
 
 .logoContainerClass {
     display: flex;
     align-items: center;
-    width: 20%;
-    min-width: 200px;
+    flex-shrink: 0;
     gap: 2px;
     cursor: pointer;
 }
@@ -130,12 +131,40 @@
 }
 
 .searchAndIconsContainerClass {
-    width: 75%;
+    flex: 1 1 auto;
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
+    gap: 24px;
+    min-width: 0;
+}
+
+.searchAndIconsContainerClass .cartAndFavoriteContainerClass {
+    margin-inline-start: auto;
+    flex-shrink: 0;
+}
+
+/* Narrow screens: logo and buttons on top, the search box on its own row. */
+@media (max-width: 900px) {
+    .SearchBarContainerClass {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 16px;
+    }
+
+    .searchAndIconsContainerClass {
+        display: contents;
+    }
+
+    .searchAndIconsContainerClass .cartAndFavoriteContainerClass {
+        order: 2;
+    }
+
+    .inputContainerClass {
+        order: 3;
+        flex-basis: 100%;
+        max-width: none;
+    }
 }
 
 .logoDarkClass {
@@ -148,8 +177,6 @@
 
 .profileBtnContainerClass {
     height: 30px;
-    width: 30px;
-    border-radius: 50%;
 }
 
 .profileBtnContainerClass img {
@@ -162,8 +189,41 @@
 
 .shoppingCartClass {}
 
-@media (max-width : 400px) {
-    .searchAndIconsContainerClass {
-        width: 100%;
+
+
+/* Text label left of each top-bar icon (hidden on narrow screens). */
+.navLabelClass {
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* The icon, with the count bubble pinned to it. */
+.iconWrapClass {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.countBadgeClass {
+    position: absolute;
+    top: -8px;
+    right: -9px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    background-color: red;
+}
+
+@media (max-width: 900px) {
+    .navLabelClass {
+        display: none;
     }
 }

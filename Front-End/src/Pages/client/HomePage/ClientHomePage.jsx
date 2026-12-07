@@ -1,6 +1,6 @@
 // Import Component
 import Advertisement from "../../../components/client/Advertisement/Advertisement";
-import Features from "../../../components/client/Features/Features";
+import FeaturedProducts from "../../../components/client/FeaturedProducts/FeaturedProducts";
 import FeaturedCategories from "../../../components/client/featuredCategories/FeaturedCategories";
 import BestSellingProducts from "../../../components/client/BestSellingProducts/BestSellingProducts";
 import LatestProducts from "../../../components/client/LatestProducts/LatestProducts";
@@ -19,8 +19,8 @@ function ClientHomePage() {
       <div>
         <UserSettings />
         <SearchBar value={0} />
-        <Advertisement data={data} value={0} />
-        <Features />
+        {/* Featured products slider; the store's banner when there are no products yet. */}
+        <FeaturedProducts fallback={<Advertisement data={data} value={0} />} />
         <FeaturedCategories />
         <BestSellingProducts value={0} />
         <LatestProducts value={0} />

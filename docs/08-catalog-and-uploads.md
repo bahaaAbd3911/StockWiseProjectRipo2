@@ -27,13 +27,28 @@ is paginated:
 | Parameter | Effect |
 |---|---|
 | `category`, `search` | filter |
-| `sort=newest`, `price_asc`, `price_desc`, `name` | order |
+| `sort=featured`, `newest`, `price_asc`, `price_desc`, `name` | order (`featured`: see below) |
 | `in_stock=true` | only products in stock |
 | `on_offer=true` | only products with a live offer |
 
 **Sort values are whitelisted.** Only fixed `ORDER BY` texts from a map can
 reach the SQL, so `sort` cannot be used for SQL injection. Price sorting uses
 the final price including offers, so the order matches what customers see.
+
+**Featured products** (`sort=featured`, the home page slider) come first
+when they are on sale or new. Every product gets a score:
+
+- **discount:** its real discount in %, from the price the customer
+  actually pays (the product's own discount or a live offer, whichever is
+  lower);
+- **newness:** up to 30 points: 30 on the day it was added, one less each
+  day, 0 after 30 days.
+
+Highest score first; on a tie, the newest first. So a 20%-off product added
+this week beats an old 10%-off one, and a brand-new full-price product still
+shows up. The home page asks for `sort=featured&in_stock=true&limit=8`. The
+score is one SQL expression (`featuredScoreSQL`) built on the same
+effective-price expression as price sorting, so offers count automatically.
 
 **Images and colors are saved with the product.** `POST` and `PUT` accept:
 

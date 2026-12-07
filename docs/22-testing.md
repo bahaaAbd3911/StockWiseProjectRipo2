@@ -64,6 +64,7 @@ docker stop sw-race-db && docker network rm sw-race
 | `TestEmailVerification` | blocked checkout, resend, bad links, then checkout works |
 | `TestOffers`, `TestBundles`, `TestCustomerDebts`, `TestCoupons` | promotions and pay later, including the coupon last-use race |
 | `TestOrderAdminNotes`, `TestCSVExports` | notes saved, trimmed and limited, never shown to customers; CSV files with the byte-order mark, header, items, filters, Arabic text, formulas neutralised, admins only |
+| `TestFeaturedProductsOrder` | the featured score: a live offer counts, newness adds points, ties go to the newest, `in_stock` filters |
 | `TestShippingFees` | settings validation, the cart estimate for the default and a chosen city, free over the threshold, the fee charged and kept on the order, the email line |
 | `TestSalesScreens` | **the exact bodies the React sales screens send and every field they read**: coupon / offer / bundle forms, field errors, offers page, bundles in the cart, coupon totals, My Balance, pay-later checkout, statements, payments, corrections, Notify me, waiting lists |
 | `TestOrderNotifications`, `TestEmailDeliveryIsRetried`, `TestDebtNotificationsAndReminders`, `TestBackInStockEmails`, `TestAdminEmailQueue` | emails and the queue |

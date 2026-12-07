@@ -8,8 +8,9 @@ import { AuthContext } from "../../../context/AuthContext";
 // Import Motion
 import { motion } from "motion/react";
 
-function Feature({ feture, index }) {
-  const { dark, lang } = useContext(AuthContext);
+function Feature({ feture, index, light = false }) {
+  const { dark: darkMode, lang } = useContext(AuthContext);
+  const dark = darkMode && !light;
 
   return (
     <>

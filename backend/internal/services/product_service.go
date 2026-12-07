@@ -37,7 +37,7 @@ func (s *ProductService) List(ctx context.Context, f models.ProductFilter) (mode
 	}
 	if !repository.IsValidSort(f.Sort) {
 		return models.Page[models.Product]{}, apperr.Validation(map[string]string{
-			"sort": "must be one of: newest, price_asc, price_desc, name"})
+			"sort": "must be one of: featured, newest, price_asc, price_desc, name"})
 	}
 	return s.products.List(ctx, f)
 }

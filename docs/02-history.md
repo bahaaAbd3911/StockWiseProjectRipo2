@@ -178,3 +178,18 @@ short:
 - **Privacy Policy and Terms pages**, linked from the footer. They describe
   what the platform really does with data; they should be reviewed legally.
 
+## Step 13: featured products, a new top bar, and a full demo catalog
+
+- **Featured products didn't exist.** The backend got a `featured` sort
+  (real discount in % plus up to 30 points for newness). The home page
+  banner became a slider of those products, which you move through with
+  arrows, swipes, the keyboard or dots.
+- **Top bar:** a clearly visible search box, and the buttons at the top
+  right with text labels.
+- **Loading screen:** the store's feature tiles moved here from the home
+  page, and typos in their default texts were fixed.
+- **Demo catalog:** the local development database was filled with 102
+  products in 12 categories, each with checked photos, colors, and English
+  and Arabic texts. This lives in the database (and its backups), not in
+  git.
+

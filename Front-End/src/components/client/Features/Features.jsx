@@ -15,7 +15,10 @@ import { motion } from "motion/react";
 // Import Component
 import Feature from "./Feature";
 
-function Features() {
+// The store's feature tiles (free shipping, secure payment...). Shown on the
+// loading screen. light: always the light colors (the loading screen is never
+// dark); className: extra layout from the page that shows them.
+function Features({ light = false, className = "" }) {
   const { lang } = useContext(AuthContext);
 
   // The store's own tiles (Store Settings), or the defaults.
@@ -29,14 +32,14 @@ function Features() {
   return (
     <>
       <motion.div
-        className={`${featuresContainerClass}   ${lang === "arb" ? arbFeaturesContainerClass : ""}`}
+        className={`${featuresContainerClass} ${lang === "arb" ? arbFeaturesContainerClass : ""} ${className}`}
         initial={{ opacity: 0, y: 70 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.4 }}
       >
         {features.map((feture, index) => (
-          <Feature feture={feture} index={index} key={index} />
+          <Feature feture={feture} index={index} key={index} light={light} />
         ))}
       </motion.div>
     </>

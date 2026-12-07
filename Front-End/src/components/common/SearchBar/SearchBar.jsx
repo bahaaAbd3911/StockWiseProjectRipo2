@@ -11,6 +11,9 @@ import {
   profileBtnContainerClass,
   heartLoveClass,
   shoppingCartClass,
+  navLabelClass,
+  iconWrapClass,
+  countBadgeClass,
 } from "./SearchBar.module.css";
 
 // Import Hooks
@@ -27,8 +30,15 @@ import { motion } from "motion/react";
 // Import Images
 
 function SearchBar() {
-  const { dark, lang, setSearchFilters, searchFilters, openProfileTab, isSign, user } =
-    useContext(AuthContext);
+  const {
+    dark,
+    lang,
+    setSearchFilters,
+    searchFilters,
+    openProfileTab,
+    isSign,
+    user,
+  } = useContext(AuthContext);
   const { cartCount, favorites, requireSignIn } = useShop();
   // Cart / favorites / profile all live in the profile page tabs.
   const openTab = (index) => {
@@ -64,6 +74,7 @@ function SearchBar() {
         </div>
         <div className={searchAndIconsContainerClass}>
           <div className={inputContainerClass}>
+            <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
             <input
               type="search"
               aria-label={lang === "arb" ? "بحث" : "Search"}
@@ -79,7 +90,8 @@ function SearchBar() {
                   productName: e.target.value,
                 }));
                 // Results are shown on the products page.
-                if (pathname !== "/client/products") navigate("/client/products");
+                if (pathname !== "/client/products")
+                  navigate("/client/products");
               }}
             />
           </div>
@@ -93,7 +105,12 @@ function SearchBar() {
               aria-label={lang === "arb" ? "العروض" : "Offers"}
               onClick={() => navigate("/client/offers")}
             >
-              <i className="fa-solid fa-tags"></i>
+              <small className={navLabelClass}>
+                {lang === "arb" ? "العروض" : "Offers"}
+              </small>
+              <span className={iconWrapClass}>
+                <i className="fa-solid fa-tags"></i>
+              </span>
             </div>
             <div
               className={heartLoveClass}
@@ -102,7 +119,12 @@ function SearchBar() {
               aria-label={lang === "arb" ? "الباقات" : "Bundles"}
               onClick={() => navigate("/client/bundles")}
             >
-              <i className="fa-solid fa-boxes-stacked"></i>
+              <small className={navLabelClass}>
+                {lang === "arb" ? "الباقات" : "Bundles"}
+              </small>
+              <span className={iconWrapClass}>
+                <i className="fa-solid fa-boxes-stacked"></i>
+              </span>
             </div>
             <div
               className={heartLoveClass}
@@ -110,8 +132,15 @@ function SearchBar() {
               aria-label={lang === "arb" ? "المفضلة" : "Favorites"}
               onClick={() => openTab(3)}
             >
-              <i className="fa-solid fa-heart"></i>
-              {favorites.length > 0 && <span>{favorites.length}</span>}
+              <small className={navLabelClass}>
+                {lang === "arb" ? "المفضلة" : "Favorites"}
+              </small>
+              <span className={iconWrapClass}>
+                <i className="fa-solid fa-heart"></i>
+                {favorites.length > 0 && (
+                  <b className={countBadgeClass}>{favorites.length}</b>
+                )}
+              </span>
             </div>
             <div
               className={shoppingCartClass}
@@ -119,8 +148,15 @@ function SearchBar() {
               aria-label={lang === "arb" ? "سلة التسوق" : "Cart"}
               onClick={() => openTab(2)}
             >
-              <i className="fa-solid fa-cart-shopping"></i>
-              {cartCount > 0 && <span>{cartCount}</span>}
+              <small className={navLabelClass}>
+                {lang === "arb" ? "السلة" : "Cart"}
+              </small>
+              <span className={iconWrapClass}>
+                <i className="fa-solid fa-cart-shopping"></i>
+                {cartCount > 0 && (
+                  <b className={countBadgeClass}>{cartCount}</b>
+                )}
+              </span>
             </div>
             <div
               className={profileBtnContainerClass}
@@ -128,11 +164,24 @@ function SearchBar() {
               aria-label={lang === "arb" ? "الصفحة الشخصية" : "Profile"}
               onClick={() => (isSign ? openTab(0) : navigate("/signIn"))}
             >
-              {user?.image ? (
-                <img src={user.image} alt="" />
-              ) : (
-                <i className={`fa-solid ${isSign ? "fa-user" : "fa-right-to-bracket"}`}></i>
-              )}
+              <small className={navLabelClass}>
+                {isSign
+                  ? lang === "arb"
+                    ? "حسابي"
+                    : "Profile"
+                  : lang === "arb"
+                    ? "تسجيل الدخول"
+                    : "Sign in"}
+              </small>
+              <span className={iconWrapClass}>
+                {user?.image ? (
+                  <img src={user.image} alt="" />
+                ) : (
+                  <i
+                    className={`fa-solid ${isSign ? "fa-user" : "fa-right-to-bracket"}`}
+                  ></i>
+                )}
+              </span>
             </div>
           </div>
         </div>

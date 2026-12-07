@@ -61,7 +61,7 @@ Reading that file shows the same list with the handler for each line.
 
 | Method | Path | Access | Notes |
 |---|---|---|---|
-| GET | `/api/products` | P | `?category= &search= &sort=newest\|price_asc\|price_desc\|name &in_stock= &on_offer=` |
+| GET | `/api/products` | P | `?category= &search= &sort=featured\|newest\|price_asc\|price_desc\|name &in_stock= &on_offer=` (`featured`: discount % + newness, see [08](08-catalog-and-uploads.md)) |
 | GET | `/api/products/{id}` and `/images`, `/colors`, `/reviews` | P | reviews: `?sort=newest\|helpful\|rating_high\|rating_low` |
 | GET | `/api/categories` | P | active categories |
 | GET | `/api/settings` | P | this store's name, logo, colors, content |

@@ -14,7 +14,6 @@ import {
   loadingBarClass,
   loadClass,
   featuresContainerClass,
-  featureClass,
   shoppingCartImgContainer,
 } from "./LoadingPage.module.css";
 
@@ -31,6 +30,7 @@ import { useNavigate } from "react-router";
 
 // Import Theme
 import { StoreContext } from "../../context/StoreContext";
+import Features from "../../components/client/Features/Features";
 import { COLOR_TOKENS } from "../../data/storeSettings";
 
 function LoadingPage() {
@@ -42,11 +42,12 @@ function LoadingPage() {
     COLOR_TOKENS.map(({ key, css }) => [css, storeSettings.colors.light[key]]),
   );
 
+  // Off to the shop when the loading bar is full (4 s). The timer is set once
+  // and cleared if the page closes first.
   useEffect(() => {
-    setTimeout(() => {
-      navigate("/client/home");
-    }, 4000);
-  });
+    const timer = setTimeout(() => navigate("/client/home"), 4000);
+    return () => clearTimeout(timer);
+  }, [navigate]);
   return (
     <>
       <div className={LoadingPageContainerClass} style={lightTheme}>
@@ -88,9 +89,8 @@ function LoadingPage() {
               <div className={loadClass}></div>
             </div>
           </div>
-          <div className={featuresContainerClass}>
-            <div className={featureClass}></div>
-          </div>
+          {/* The store's feature tiles (Store Settings -> Content), or the defaults. */}
+          <Features light className={featuresContainerClass} />
         </div>
       </div>
     </>

@@ -84,7 +84,40 @@ They share some pieces:
 - `salesUtils.js`: the list loader and the add/edit modal state, which
   shows the backend's field errors under the right inputs.
 
-## 16.5 Loading only what is needed
+## 16.5 Home page, top bar and loading screen
+
+**Home page, top to bottom:**
+
+1. **Featured products slider**
+   (`components/client/FeaturedProducts`). Each slide is one product: its
+   badges (Featured, -X%, New), name, description, price with the old price
+   crossed out, and View product / Add to cart. You move through it with
+   the arrows, by swiping (CSS scroll-snap), with the keyboard's arrow keys,
+   or with the dots. It does not move by itself. The order comes from the
+   backend (`sort=featured`, see [08](08-catalog-and-uploads.md)). With no
+   products yet, the store's banner from Store Settings is shown instead.
+2. Featured categories.
+3. Top rated products.
+4. Latest products.
+
+**Top bar** (`components/common/SearchBar`):
+
+- **Layout:** logo on the left, a rounded search box with a magnifying
+  glass (bordered, highlighted in the store color on focus), and the
+  buttons at the top right.
+- **Labels:** each button has a text label next to its icon: Offers,
+  Bundles, Favorites, Cart, Sign in or Profile.
+- **Arabic:** the row mirrors.
+- **Under 900 px wide:** the search box takes its own row and the labels
+  hide.
+
+**Loading screen** (`/`, `Pages/LoadingPage`): logo, loading bar, and the
+store's feature tiles (free shipping, payment, returns, support). The tiles
+come from Store Settings → Content, or the defaults in `data/storeContent.js`.
+They moved here from the home page, and always use the light colors, like
+the rest of the loading screen.
+
+## 16.6 Loading only what is needed
 
 The admin panel and the platform console are loaded with `React.lazy`, only
 when someone opens them. Shoppers no longer download them:
@@ -95,7 +128,7 @@ when someone opens them. Shoppers no longer download them:
 | admin panel | inside the main file | its own files, loaded on `/admin` |
 | platform console | inside the main file | its own file, loaded on `admin.*` |
 
-## 16.6 Language, theme and direction
+## 16.7 Language, theme and direction
 
 - `useLang()` gives `tr("English", "عربي")` and `isAr`. Every text is
   written in both languages next to each other.
@@ -103,7 +136,7 @@ when someone opens them. Shoppers no longer download them:
 - The dark theme is a class plus CSS variables. The store's own colors
   replace the defaults through `useStoreTheme`.
 
-## 16.7 Checks
+## 16.8 Checks
 
 ```
 cd Front-End
