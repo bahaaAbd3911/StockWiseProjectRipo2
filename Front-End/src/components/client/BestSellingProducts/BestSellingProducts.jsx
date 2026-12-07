@@ -24,7 +24,11 @@ function BestSellingProducts() {
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.4 }}
     >
-      <ComponentHeader title={"Top Rated Products"} arbicTitle={"الأعلى تقييمًا"} />
+      <ComponentHeader
+        title={"Top Rated Products"}
+        arbicTitle={"الأعلى تقييمًا"}
+        to="/client/products?sort=rating"
+      />
       <Products productsProp={topRated} />
     </motion.div>
   );

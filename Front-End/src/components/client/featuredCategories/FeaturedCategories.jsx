@@ -30,7 +30,11 @@ function FeaturedCategories() {
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.4 }}
     >
-      <ComponentHeader title={"Featured Categories"} arbicTitle={"الفئات المميزة"} />
+      <ComponentHeader
+        title={"Featured Categories"}
+        arbicTitle={"الفئات المميزة"}
+        to="/client/products"
+      />
       <div className={`${featuredCategoriesClass} ${isAr ? arbFeaturedCategoriesClass : ""}`}>
         {featured.map((category) => (
           <Feature category={category} key={category.id} />

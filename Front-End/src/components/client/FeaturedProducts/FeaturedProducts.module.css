@@ -2,7 +2,10 @@
    colour as the store banner it replaces. */
 .slider {
     position: relative;
-    width: min(1300px, 94%);
+    /* the slides are at most 1300px wide; the 56px on each side hold the arrows */
+    width: min(1412px, 100%);
+    padding: 0 56px;
+    box-sizing: border-box;
     margin: 10px auto 20px;
 }
 
@@ -171,10 +174,11 @@
     object-fit: cover;
 }
 
-/* Arrows on the sides, dots at the bottom. */
+/* Arrows on the sides, dots in their own row below the slides. */
 .arrow {
     position: absolute;
-    top: 50%;
+    /* middle of the slides, not counting the dots row (14px gap + 10px dots) */
+    top: calc(50% - 12px);
     transform: translateY(-50%);
     width: 44px;
     height: 44px;
@@ -196,23 +200,20 @@
     color: var(--color-on-primary);
 }
 
+/* In the slider's side margins, outside the slides. */
 .prev {
-    left: -14px;
+    left: 4px;
 }
 
 .next {
-    right: -14px;
+    right: 4px;
 }
 
 .dots {
-    position: absolute;
-    bottom: 16px;
-    left: 0;
-    right: 0;
     display: flex;
     justify-content: center;
     gap: 8px;
-    pointer-events: none;
+    margin-top: 14px;
 }
 
 .dot,
@@ -233,8 +234,14 @@
     background: var(--color-primary);
 }
 
-/* Phones: photo on top, text below. */
+/* Phones: photo on top, text below; no room beside the slides, so the
+   arrows sit on the photo. */
 @media (max-width: 760px) {
+    .slider {
+        width: 94%;
+        padding: 0;
+    }
+
     .slide {
         grid-template-columns: 1fr;
         grid-template-rows: 220px auto;
@@ -246,7 +253,7 @@
     }
 
     .info {
-        padding: 20px 20px 48px;
+        padding: 20px;
     }
 
     .prev {

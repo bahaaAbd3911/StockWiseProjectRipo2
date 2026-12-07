@@ -71,10 +71,15 @@ Each store has one settings row:
 - **logo**: an uploaded image, a data URL up to 1 MB, or an http(s) URL;
 - **theme colors** for light and dark mode;
 - **page content**:
-  - the home-page banner and the products-page banner (titles, texts and
-    button in English and Arabic, plus an uploaded image);
-  - up to 8 **feature tiles** (icon + texts);
+  - up to 8 **feature tiles** (icon + texts), shown on the loading screen;
   - the **footer**: tagline, copyright, social links.
+
+The shop used to show a picture banner on the home and products pages,
+edited here too. The home page now opens with the featured products
+slider, and the banners were removed from the shop and from this page
+(2026-12-08). The backend still accepts and validates `content.hero` and
+`content.productsBanner` (and banner image uploads), so older saved
+settings keep working; nothing displays them.
 
 **Empty fields keep the template's original texts**
 (`src/data/storeContent.js`), so a new store looks complete from the first
@@ -91,7 +96,7 @@ variables, so the whole theme changes without touching any component.
 - social links must be one of the known networks;
 - colors must be hex colors.
 
-Replacing a banner image deletes the old file.
+Replacing an uploaded image deletes the old file.
 
 The same page has a **Shipping** card: the standard fee, cities with their
 own fee (picked from the checkout's city list, so the names always match),

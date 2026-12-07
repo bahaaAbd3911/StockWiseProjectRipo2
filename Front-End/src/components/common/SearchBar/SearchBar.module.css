@@ -150,21 +150,20 @@
     flex-shrink: 0;
 }
 
-/* The light/dark and language switches, right after the search box. */
+/* The language switch before the search box, the light/dark switch after it. */
 .togglesClass {
     flex-shrink: 0;
-    gap: 8px;
 }
 
 /* A little smaller here than in the settings bar (100 x 30 there). */
-.togglesClass > div:first-child > div {
+.themeToggleClass > div > div {
     width: 64px;
     height: 26px;
     font-size: 12px;
     border-radius: 8px;
 }
 
-.togglesClass > div:last-child {
+.langToggleClass > div {
     width: 72px;
     height: 26px;
     font-size: 12px;

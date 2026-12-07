@@ -41,7 +41,12 @@ function LatestProducts() {
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.4 }}
     >
-      <ComponentHeader title="Latest Products" arbicTitle="آخر المنتجات" />
+      <ComponentHeader
+        title="Latest Products"
+        arbicTitle="آخر المنتجات"
+        to="/client/products?sort=newest"
+        filters={active === "All" ? undefined : { productCategoty: active }}
+      />
 
       <div className={`${filterContainerClass} ${isAr ? arbFilterContainerClass : ""}`} role="tablist">
         {filters.map((filter) => (

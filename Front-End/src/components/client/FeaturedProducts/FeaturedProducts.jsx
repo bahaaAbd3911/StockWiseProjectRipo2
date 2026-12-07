@@ -12,12 +12,11 @@ import styles from "./FeaturedProducts.module.css";
 const SHOWN = 8;
 const NEW_DAYS = 30; // same "new" window as the backend's featured score
 
-// Home page banner: a slider of featured products (on sale or new), in the
+// Home page slider of featured products (on sale or new), in the
 // backend's "featured" order: real discount in % (own discount or live offer)
 // plus up to 30 points for newness. Arrows, swipe, the keyboard's arrow keys
-// and the dots move between slides. With no products yet, `fallback` (the
-// store's normal banner) is shown instead.
-function FeaturedProducts({ fallback = null }) {
+// and the dots move between slides. With no products yet it shows nothing.
+function FeaturedProducts() {
   const { products } = useCatalog();
   const { dark } = useContext(AuthContext);
   const { tr, isAr } = useLang();
@@ -57,7 +56,7 @@ function FeaturedProducts({ fallback = null }) {
   }, [products]);
 
   if (featured === null) return null;
-  if (featured.length === 0) return fallback;
+  if (featured.length === 0) return null;
 
   // Use the full catalog entry when available (colors...) for adding to the cart.
   const items = featured.map((f) => products.find((p) => p.id === f.id) ?? f);

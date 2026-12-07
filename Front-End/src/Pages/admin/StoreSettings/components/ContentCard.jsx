@@ -1,21 +1,15 @@
-import { useState } from "react";
-
-import { uploadSettingsImage } from "../../../../api/catalog";
 import { Button, FormField, formGridClass } from "../../../../components/admin/ui";
 import {
   DEFAULT_FEATURES,
   DEFAULT_FOOTER,
-  DEFAULT_HERO,
-  DEFAULT_PRODUCTS_BANNER,
   SOCIAL_NETWORKS,
 } from "../../../../data/storeContent";
-import { useToast } from "../../../../hooks/useToast";
 import SettingsCard from "./SettingsCard";
 import styles from "../StoreSettings.module.css";
 
 const MAX_FEATURES = 8;
 
-// Page content of this store: banners, feature tiles, footer. Empty fields
+// Page content of this store: feature tiles and footer. Empty fields
 // keep the default text (shown as the placeholder), so an admin only fills in
 // what they want to change. Saved with the rest of the settings.
 export default function ContentCard({ content, onChange, tr }) {
@@ -27,24 +21,10 @@ export default function ContentCard({ content, onChange, tr }) {
       icon="fa-solid fa-pen-ruler"
       title={tr("Page content", "محتوى الصفحات")}
       subtitle={tr(
-        "Banners, feature tiles and footer of your store. Empty fields keep the default text.",
-        "اللافتات والمزايا وتذييل متجرك. الحقول الفارغة تبقي النص الافتراضي.",
+        "Feature tiles and footer of your store. Empty fields keep the default text.",
+        "المزايا وتذييل متجرك. الحقول الفارغة تبقي النص الافتراضي.",
       )}
     >
-      <BannerEditor
-        title={tr("Home page banner", "لافتة الصفحة الرئيسية")}
-        value={c.hero}
-        defaults={DEFAULT_HERO}
-        onChange={(v) => set("hero", v)}
-        tr={tr}
-      />
-      <BannerEditor
-        title={tr("Products page banner", "لافتة صفحة المنتجات")}
-        value={c.productsBanner}
-        defaults={DEFAULT_PRODUCTS_BANNER}
-        onChange={(v) => set("productsBanner", v)}
-        tr={tr}
-      />
       <FeaturesEditor value={c.features} onChange={(v) => set("features", v)} tr={tr} />
       <FooterEditor value={c.footer} onChange={(v) => set("footer", v)} tr={tr} />
     </SettingsCard>
@@ -69,46 +49,6 @@ function Pair({ label, value, defaults, keyEn, keyAr, onChange, tr }) {
       <FormField label={`${label} (${tr("Arabic", "عربي")})`} name={keyAr} dir="rtl" value={value[keyAr] ?? ""}
         placeholder={defaults[keyAr]} onChange={(e) => onChange({ ...value, [keyAr]: e.target.value })} />
     </div>
-  );
-}
-
-function BannerEditor({ title, value, defaults, onChange, tr }) {
-  const v = value ?? {};
-  const toast = useToast();
-  const [uploading, setUploading] = useState(false);
-
-  const pick = async (file) => {
-    if (!file) return;
-    setUploading(true);
-    try {
-      onChange({ ...v, image: await uploadSettingsImage(file) });
-    } catch (err) {
-      toast.error(err.message, err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  return (
-    <Section title={title}>
-      <Pair label={tr("Title", "العنوان")} value={v} defaults={defaults} keyEn="title" keyAr="titleAr" onChange={onChange} tr={tr} />
-      <Pair label={tr("Text", "النص")} value={v} defaults={defaults} keyEn="subtitle" keyAr="subtitleAr" onChange={onChange} tr={tr} />
-      <Pair label={tr("Highlighted text", "النص المميز")} value={v} defaults={defaults} keyEn="highlight" keyAr="highlightAr" onChange={onChange} tr={tr} />
-      <Pair label={tr("Button", "الزر")} value={v} defaults={defaults} keyEn="buttonText" keyAr="buttonTextAr" onChange={onChange} tr={tr} />
-      <div className={styles.imageRow}>
-        <img src={v.image || defaults.image} alt="" />
-        <label className={styles.fileButton}>
-          <i className="fa-solid fa-upload" /> {uploading ? tr("Uploading…", "جارٍ الرفع…") : tr("Upload image", "رفع صورة")}
-          <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={uploading}
-            onChange={(e) => pick(e.target.files[0])} />
-        </label>
-        {v.image && (
-          <Button variant="ghost" onClick={() => onChange({ ...v, image: "" })}>
-            {tr("Use the default image", "استخدام الصورة الافتراضية")}
-          </Button>
-        )}
-      </div>
-    </Section>
   );
 }
 

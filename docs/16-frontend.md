@@ -95,10 +95,16 @@ They share some pieces:
    the arrows, by swiping (CSS scroll-snap), with the keyboard's arrow keys,
    or with the dots. It does not move by itself. The order comes from the
    backend (`sort=featured`, see [08](08-catalog-and-uploads.md)). With no
-   products yet, the store's banner from Store Settings is shown instead.
+   products yet, nothing is shown there.
 2. Featured categories.
 3. Top rated products.
 4. Latest products.
+
+Each section's **View All** (`components/client/ComponentHeader`, prop `to`)
+clears old search filters and opens the products page: all products,
+`?sort=rating` (best rated first) or `?sort=newest` (with the category tab
+picked under Latest products, if any). The products page sorts by that
+`sort` parameter; it shows no banner.
 
 **Top bar** (`components/common/SearchBar`):
 

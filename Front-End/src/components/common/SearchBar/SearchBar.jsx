@@ -15,6 +15,8 @@ import {
   iconWrapClass,
   countBadgeClass,
   togglesClass,
+  themeToggleClass,
+  langToggleClass,
   searchGroupClass,
 } from "./SearchBar.module.css";
 import DisplayToggles from "../UserSettings/DisplayToggles";
@@ -78,29 +80,39 @@ function SearchBar() {
         </div>
         <div className={searchAndIconsContainerClass}>
           <div className={searchGroupClass}>
-          <div className={inputContainerClass}>
-            <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-            <input
-              type="search"
-              aria-label={lang === "arb" ? "بحث" : "Search"}
-              value={searchFilters.productName}
-              placeholder={
-                lang === "arb"
-                  ? "أبحث عن المنتج الذي تريده"
-                  : "Search for your product"
-              }
-              onChange={(e) => {
-                setSearchFilters((prev) => ({
-                  ...prev,
-                  productName: e.target.value,
-                }));
-                // Results are shown on the products page.
-                if (pathname !== "/client/products")
-                  navigate("/client/products");
-              }}
+            <DisplayToggles
+              showTheme={false}
+              className={`${togglesClass} ${langToggleClass}`}
             />
-          </div>
-          <DisplayToggles className={togglesClass} />
+            <div className={inputContainerClass}>
+              <i
+                className="fa-solid fa-magnifying-glass"
+                aria-hidden="true"
+              ></i>
+              <input
+                type="search"
+                aria-label={lang === "arb" ? "بحث" : "Search"}
+                value={searchFilters.productName}
+                placeholder={
+                  lang === "arb"
+                    ? "أبحث عن المنتج الذي تريده"
+                    : "Search for your product"
+                }
+                onChange={(e) => {
+                  setSearchFilters((prev) => ({
+                    ...prev,
+                    productName: e.target.value,
+                  }));
+                  // Results are shown on the products page.
+                  if (pathname !== "/client/products")
+                    navigate("/client/products");
+                }}
+              />
+            </div>
+            <DisplayToggles
+              showLanguage={false}
+              className={`${togglesClass} ${themeToggleClass}`}
+            />
           </div>
           <div
             className={`${cartAndFavoriteContainerClass}  ${dark ? cartAndFavoriteContainerDarkClass : ""}`}
