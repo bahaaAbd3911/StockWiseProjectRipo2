@@ -188,8 +188,10 @@ short:
   right with text labels.
 - **Loading screen:** the store's feature tiles moved here from the home
   page, and typos in their default texts were fixed.
-- **Demo catalog:** the local development database was filled with 102
-  products in 12 categories, each with checked photos, colors, and English
-  and Arabic texts. This lives in the database (and its backups), not in
-  git.
+- **Demo catalog:** the local development database was filled with 202
+  products in 22 categories, each with colors and English and Arabic texts.
+  The first 102 have checked photos. The 100 in the ten newest categories
+  have generated pictures (an icon, the product name and its colors) that
+  can be replaced in Admin → Products. This lives in the database, the
+  uploads folder and their backups, not in git.
 
