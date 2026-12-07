@@ -158,10 +158,20 @@ try {
         if ((Invoke-Native { docker cp (Join-Path $extracted 'database.dump') "${dbContainer}:/tmp/restore.dump" } -Quiet) -ne 0) {
             Fail "Could not copy the backup into Docker."
         }
-        if ((Invoke-Native { docker compose -f $compose exec -T db pg_restore -U postgres -d ecommerce --exit-on-error /tmp/restore.dump }) -ne 0) {
+        if ((Invoke-Native { docker compose -f $compose exec -T db pg_restore -U postgres -d ecommerce --no-owner --no-acl --exit-on-error /tmp/restore.dump }) -ne 0) {
             Fail "Restoring the database failed (see the message above)."
         }
         Invoke-Native { docker compose -f $compose exec -T db rm -f /tmp/restore.dump } -Quiet | Out-Null
+        # --no-owner / --no-acl above: a backup of the cloud database names the
+        # cloud's own user (e.g. neondb_owner), which does not exist here. So
+        # everything is restored as postgres, and the API's role gets what
+        # migrations 000007 and 000008 give it.
+        Invoke-Sql 'ecommerce' "GRANT USAGE ON SCHEMA public TO stockwise_app; GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO stockwise_app; GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO stockwise_app; REVOKE ALL ON public.schema_migrations FROM stockwise_app; ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO stockwise_app; ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO stockwise_app" | Out-Null
+        if (Select-String -Path $envFile -Pattern '^\s*CLOUD_DATABASE_URL\s*=\s*\S' -Quiet) {
+            Write-Host "  Note: backend\.env has CLOUD_DATABASE_URL, so the API keeps using the shared" -ForegroundColor Yellow
+            Write-Host "  cloud database. The backup went into the LOCAL database; delete that line" -ForegroundColor Yellow
+            Write-Host "  to use it." -ForegroundColor Yellow
+        }
         $counts = Invoke-Sql 'ecommerce' "SELECT (SELECT COUNT(*) FROM users) || ' users, ' || (SELECT COUNT(*) FROM products) || ' products, ' || (SELECT COUNT(*) FROM orders) || ' orders'"
         Say "restored: $counts"
     } elseif ($hasData -eq 't') {

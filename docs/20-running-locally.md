@@ -45,7 +45,7 @@ Two more double-click files sit next to it:
 
 | File | What it does |
 |---|---|
-| `Backup StockWise.cmd` | writes **one zip** to `backups\`. It contains the database (checked readable before it is kept), the uploaded images, and a copy of `backend\.env`. **The zip contains passwords and customer data:** keep it private. `backups/` is ignored by git |
+| `Backup StockWise.cmd` | writes **one zip** to `backups\`. It contains the database (checked readable before it is kept), the uploaded images, and a copy of `backend\.env`. It backs up what the API really uses: the cloud database and bucket when they are set (see "Sharing one database between PCs"), otherwise the local ones. **The zip contains passwords and customer data:** keep it private. `backups/` is ignored by git |
 | `Setup StockWise.cmd` | prepares a PC, see the steps below |
 
 What the setup does, in order:
@@ -54,8 +54,11 @@ What the setup does, in order:
 2. Asks for a backup zip in a file dialog. Cancel gives an empty shop.
 3. Takes `backend\.env` from the backup, or creates one with new random
    passwords. An existing `.env` is kept.
-4. Restores the database and images. It first recreates the
-   `stockwise_app` role, which backups don't contain.
+4. Restores the database and images into the **local** database and
+   `backend\data\uploads`. It recreates the `stockwise_app` role and its
+   permissions, which backups don't contain (backups of the cloud database
+   also name the cloud's own user, so they are restored with
+   `--no-owner --no-acl`).
 5. Brings the database up to the current version and starts everything.
 
 **It never overwrites a database that already has data unless you type
@@ -80,13 +83,64 @@ What the setup does, in order:
    chat.
 4. **On the new PC**, double-click `Setup StockWise.cmd` and choose the zip.
 
+With the shared cloud database (next section) steps 3 and 4 are simpler:
+copy `backend\.env` over privately and double-click `Start StockWise.cmd`.
+
 Afterwards, keep in mind:
 
-- **The two PCs don't share data.** Git moves code only. Treat one PC as
-  the real one, or make a new backup each time you switch.
+- **Without the cloud database, the two PCs don't share data.** Git moves
+  code only. Treat one PC as the real one, or make a new backup each time
+  you switch.
 - **Before working, `git pull`; afterwards, commit and push.** On a new PC,
   set `git config user.name` and `user.email` once.
 - **Ports 5173, 8080 and 5433 must be free.**
+
+### Sharing one database between PCs (Neon and Cloudflare R2)
+
+Since 2026-12-08 the project's PCs share one cloud database and one image
+bucket, so every PC sees the same products, orders, users and images.
+
+| Part | Where | Setting in `backend\.env` |
+|---|---|---|
+| database | Neon, PostgreSQL 18 (London, `eu-west-2`) | `CLOUD_DATABASE_URL` |
+| uploaded images | Cloudflare R2 bucket, public `r2.dev` address | `STORAGE_DRIVER=s3` and `S3_*` |
+
+- **How it switches.** `docker-compose.dev.yml` gives the API
+  `CLOUD_DATABASE_URL` when it is set, and the local `db` service otherwise.
+  Windows tools keep using `DATABASE_URL` (the local database), so a
+  migration or test run on Windows never touches the shared data by
+  accident. To go back to the local database, delete the
+  `CLOUD_DATABASE_URL` line and run `docker compose -f docker-compose.dev.yml up -d`.
+- **Never Neon's "pooler" address.** Use the direct one (no `-pooler` in
+  the host). The API sets its role and the current store once per
+  connection; a transaction pooler hands that connection to other clients,
+  which would break store isolation.
+- **The same `JWT_SECRET` on every PC**, or a login made on one PC is
+  refused on another. Simplest: copy the whole `backend\.env`.
+- **Speed.** Pages take about 0.1–1.3 s, because every query crosses the
+  internet. Neon pauses after a few idle minutes; the first request after
+  that is about a second slower.
+- **Backups.** `Backup StockWise.cmd` dumps the cloud database (with a
+  throwaway `postgres:18-alpine` container) and downloads the bucket (with
+  `rclone/rclone`); the passwords and keys are passed as environment
+  variables, never on a command line. Neon also keeps its own short restore
+  history, and R2 keeps the images.
+- **The local database is an old copy** from the day of the move. It is
+  only a fallback.
+
+How the move was made (2026-12-08), for doing it again:
+
+1. A dump of the local database was restored into the empty Neon database
+   with `pg_restore --no-owner --no-acl`, after creating `stockwise_app`
+   and granting it to the Neon user (that login is not a superuser). The
+   permissions of migrations 000007 and 000008 were then granted again.
+   This was rehearsed first on a throwaway PostgreSQL with a non-superuser
+   owner, including a real API run against it.
+2. The uploaded files were copied to the bucket as `uploads/<store>/<name>`
+   (the layout the API uses), with the same content type and cache header.
+3. The image links in the database were changed from
+   `http://localhost:8080/uploads/` to `S3_PUBLIC_URL/uploads/`
+   (`product_images.image_url`, `users.profile_image_url`).
 
 The commands you'll use day to day:
 
@@ -102,8 +156,9 @@ How the setup works:
   does, except `DATABASE_URL`, which the compose file points at the database
   inside Docker. The `DATABASE_URL` in `.env` (port 5433) is for Windows
   tools: the migration tool, the tests, a database client.
-- **Images.** Uploaded images stay in `backend/data/uploads`, shared with
-  the container.
+- **Images.** With `STORAGE_DRIVER=local`, uploaded images stay in
+  `backend/data/uploads`, shared with the container; with `s3`, they go to
+  the cloud bucket.
 - **Docker Desktop must be running.** After a reboot, start it, and the
   database and API come back by themselves.
 - **Running the API on Windows instead** (`go run ./cmd/api`) still works:
@@ -123,8 +178,7 @@ About the database:
 
 - The data from the earlier Windows PostgreSQL (port 5432) was copied into
   it on 2026-11-28. Every table's row count matched, and so did the
-  isolation policies and permissions. The old database was left untouched,
-  and its setting is kept as a comment in `.env`.
+  isolation policies and permissions. The old database was left untouched.
 
 **If the site is slow on Windows:** measure where the time goes before
 blaming the database. On this project's PC (2026-11-28):

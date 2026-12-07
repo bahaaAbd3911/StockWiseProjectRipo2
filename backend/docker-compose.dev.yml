@@ -19,6 +19,10 @@
 # The password comes from DEV_DB_PASSWORD in backend/.env (docker compose
 # reads that file automatically).
 #
+# Shared cloud database: set CLOUD_DATABASE_URL in backend/.env (the Neon
+# connection string) and the API uses it instead of "db", so every PC with
+# that line sees the same data. Remove the line to go back to the local one.
+#
 # The database is also reachable from Windows on port 5433 (for the migration
 # tool, the tests, or a database client):
 #   DATABASE_URL=postgres://postgres:<DEV_DB_PASSWORD>@localhost:5433/ecommerce?sslmode=disable
@@ -54,7 +58,8 @@ services:
     working_dir: /src
     command: go run ./cmd/api
     environment:
-      DATABASE_URL: postgres://postgres:${DEV_DB_PASSWORD:?set DEV_DB_PASSWORD in backend/.env}@db:5432/ecommerce?sslmode=disable
+      # CLOUD_DATABASE_URL in backend/.env (e.g. Neon) wins; without it, the "db" service below.
+      DATABASE_URL: ${CLOUD_DATABASE_URL:-postgres://postgres:${DEV_DB_PASSWORD:?set DEV_DB_PASSWORD in backend/.env}@db:5432/ecommerce?sslmode=disable}
       GOFLAGS: -buildvcs=false
     ports:
       - "127.0.0.1:8080:8080"
