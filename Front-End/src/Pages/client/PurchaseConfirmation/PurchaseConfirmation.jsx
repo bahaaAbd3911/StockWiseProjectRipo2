@@ -11,7 +11,6 @@ import {
 import { AuthContext } from "../../../context/AuthContext";
 import { useShop } from "../../../hooks/useShop";
 
-import UserSettings from "../../../components/common/UserSettings/UserSettings";
 import SearchBar from "../../../components/common/SearchBar/SearchBar";
 import SignInRequired from "../../../components/client/SignInRequired/SignInRequired";
 import EmptyMessage from "../../../components/client/EmptyMessage/EmptyMessage";
@@ -74,7 +73,6 @@ function PurchaseConfirmation() {
 
   return (
     <div className={`${PurchaseConfirmationContianerClass} ${lang === "arb" ? arbPurchaseConfirmationContianerClass : ""}`}>
-      <UserSettings />
       <SearchBar value={1} />
       <PurchaseConfirmationHeader />
       {body}

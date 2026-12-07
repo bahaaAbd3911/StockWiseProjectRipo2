@@ -2,7 +2,6 @@ import { Link, useParams } from "react-router";
 
 import { useCatalog } from "../../../hooks/useCatalog";
 import { useLang } from "../../../hooks/useLang";
-import UserSettings from "../../common/UserSettings/UserSettings";
 import SearchBar from "../../common/SearchBar/SearchBar";
 import Footer from "../../common/Footer/Footer";
 import CatalogStatus from "../CatalogStatus/CatalogStatus";
@@ -39,7 +38,6 @@ function ProductDetailsPage() {
 
   return (
     <div>
-      <UserSettings />
       <SearchBar value={1} />
       <CatalogStatus>
         <ProductBody productID={productID} />

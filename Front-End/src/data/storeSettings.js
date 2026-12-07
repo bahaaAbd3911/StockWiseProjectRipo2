@@ -45,11 +45,13 @@ export const DEFAULT_STORE_SETTINGS = {
 };
 
 // Fills missing keys (e.g. settings saved before a token existed) from the defaults.
+// An empty store name counts as missing, so the logo / home button always has a label.
 export function withDefaults(settings) {
   const s = settings ?? {};
   return {
     ...DEFAULT_STORE_SETTINGS,
     ...s,
+    storeName: s.storeName?.trim() || DEFAULT_STORE_SETTINGS.storeName,
     colors: {
       light: { ...DEFAULT_STORE_SETTINGS.colors.light, ...s.colors?.light },
       dark: { ...DEFAULT_STORE_SETTINGS.colors.dark, ...s.colors?.dark },

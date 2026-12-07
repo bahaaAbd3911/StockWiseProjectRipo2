@@ -1,5 +1,4 @@
 import SearchBar from "../../../components/common/SearchBar/SearchBar";
-import UserSettings from "../../../components/common/UserSettings/UserSettings";
 import Advertisement from "../../../components/client/Advertisement/Advertisement";
 import Products from "../../../components/client/Products/Products";
 import SearchFilters from "../../../components/client/SearchFilters/SearchFilters";
@@ -19,7 +18,6 @@ function ClientProductsPage() {
 
   return (
     <div style={{ overflowX: "hidden" }}>
-      <UserSettings />
       <SearchBar value={1} />
       <Advertisement data={AD} />
       <div className={`${searchAndResultContainerClass} ${isAr ? arbSearchAndResultContainerClass : ""}`}>

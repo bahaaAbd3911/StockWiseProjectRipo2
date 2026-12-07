@@ -6,7 +6,6 @@ import {
 } from "./ClientProfilePage.module.css";
 import { AuthContext } from "../../../context/AuthContext";
 
-import UserSettings from "../../../components/common/UserSettings/UserSettings";
 import SearchBar from "../../../components/common/SearchBar/SearchBar";
 import ClientList from "../../../components/client/ClientList/ClientList";
 import SignInRequired from "../../../components/client/SignInRequired/SignInRequired";
@@ -28,7 +27,6 @@ function ClientProfilePage() {
 
   return (
     <div className={ClientProfilePageConatinerClass}>
-      <UserSettings />
       <SearchBar value={1} />
       {!ready ? null : isSign ? (
         <div className={componentsContainerClass}>

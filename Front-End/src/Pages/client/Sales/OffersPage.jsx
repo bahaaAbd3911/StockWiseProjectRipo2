@@ -4,7 +4,6 @@ import { useLang } from "../../../hooks/useLang";
 import { fetchLiveOffers, fetchOfferProducts } from "../../../api/sales";
 import { formatDate, formatMoney } from "../../../utils/format";
 import Header from "../../../components/client/Header/Header";
-import UserSettings from "../../../components/common/UserSettings/UserSettings";
 import SearchBar from "../../../components/common/SearchBar/SearchBar";
 import Footer from "../../../components/common/Footer/Footer";
 import Products from "../../../components/client/Products/Products";
@@ -60,7 +59,6 @@ export default function OffersPage() {
 
   return (
     <>
-      <UserSettings />
       <SearchBar value={1} />
       <div className={styles.page}>
         <Header

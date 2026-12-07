@@ -5,7 +5,6 @@ import { useShop } from "../../../hooks/useShop";
 import { fetchLiveBundles } from "../../../api/sales";
 import { formatMoney } from "../../../utils/format";
 import Header from "../../../components/client/Header/Header";
-import UserSettings from "../../../components/common/UserSettings/UserSettings";
 import SearchBar from "../../../components/common/SearchBar/SearchBar";
 import Footer from "../../../components/common/Footer/Footer";
 import cartImg from "../../../assets/images/ShoppingCart/cartLogo.webp";
@@ -36,7 +35,6 @@ export default function BundlesPage() {
 
   return (
     <>
-      <UserSettings />
       <SearchBar value={1} />
       <div className={styles.page}>
         <Header

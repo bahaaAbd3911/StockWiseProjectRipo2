@@ -102,14 +102,22 @@ They share some pieces:
 
 **Top bar** (`components/common/SearchBar`):
 
-- **Layout:** logo on the left, a rounded search box with a magnifying
-  glass (bordered, highlighted in the store color on focus), and the
-  buttons at the top right.
+- **Layout:** three columns: the logo (the store name, "StockWise" when
+  none is set) on the left; in the center a rounded search box with a
+  magnifying glass (bordered, highlighted in the store color on focus)
+  followed by the light/dark and Arabic/English switches; the buttons at
+  the top right.
 - **Labels:** each button has a text label next to its icon: Offers,
-  Bundles, Favorites, Cart, Sign in or Profile.
+  Bundles, Favorites, Cart, Admin (admins only), Sign in or Profile.
 - **Arabic:** the row mirrors.
-- **Under 900 px wide:** the search box takes its own row and the labels
-  hide.
+- **Under 900 px wide:** logo, switches and buttons share the first row,
+  the search box takes its own row, and the labels hide.
+- **The settings bar** (`components/common/UserSettings`: sign in /
+  account menu and the same two switches) is no longer shown on pages with
+  the top bar. It remains on pages without one: sign in/up, account pages,
+  the admin panel and the platform console. Both use
+  `UserSettings/DisplayToggles.jsx` for the switches. Signing out from the
+  shop: Profile → Log Out.
 
 **Loading screen** (`/`, `Pages/LoadingPage`): logo, loading bar, and the
 store's feature tiles (free shipping, payment, returns, support). The tiles

@@ -2,7 +2,6 @@ import { useBrand } from "../../../hooks/useBrand";
 import { useLang } from "../../../hooks/useLang";
 import { LEGAL_UPDATED, PRIVACY, TERMS } from "../../../data/legalPages";
 import { formatDate } from "../../../utils/format";
-import UserSettings from "../../../components/common/UserSettings/UserSettings";
 import SearchBar from "../../../components/common/SearchBar/SearchBar";
 import Footer from "../../../components/common/Footer/Footer";
 import styles from "./LegalPage.module.css";
@@ -19,7 +18,6 @@ export default function LegalPage({ page }) {
 
   return (
     <>
-      <UserSettings />
       <SearchBar value={1} />
       <article className={styles.page}>
         <h1>{t(doc.title)}</h1>

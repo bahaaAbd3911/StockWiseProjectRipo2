@@ -14,7 +14,10 @@ import {
   navLabelClass,
   iconWrapClass,
   countBadgeClass,
+  togglesClass,
+  searchGroupClass,
 } from "./SearchBar.module.css";
+import DisplayToggles from "../UserSettings/DisplayToggles";
 
 // Import Hooks
 import { useContext } from "react";
@@ -37,6 +40,7 @@ function SearchBar() {
     searchFilters,
     openProfileTab,
     isSign,
+    isAdmin,
     user,
   } = useContext(AuthContext);
   const { cartCount, favorites, requireSignIn } = useShop();
@@ -73,6 +77,7 @@ function SearchBar() {
           </div>
         </div>
         <div className={searchAndIconsContainerClass}>
+          <div className={searchGroupClass}>
           <div className={inputContainerClass}>
             <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
             <input
@@ -94,6 +99,8 @@ function SearchBar() {
                   navigate("/client/products");
               }}
             />
+          </div>
+          <DisplayToggles className={togglesClass} />
           </div>
           <div
             className={`${cartAndFavoriteContainerClass}  ${dark ? cartAndFavoriteContainerDarkClass : ""}`}
@@ -158,6 +165,22 @@ function SearchBar() {
                 )}
               </span>
             </div>
+            {isAdmin && (
+              <div
+                className={heartLoveClass}
+                role="button"
+                title={lang === "arb" ? "لوحة التحكم" : "Admin Panel"}
+                aria-label={lang === "arb" ? "لوحة التحكم" : "Admin Panel"}
+                onClick={() => navigate("/admin")}
+              >
+                <small className={navLabelClass}>
+                  {lang === "arb" ? "لوحة التحكم" : "Admin"}
+                </small>
+                <span className={iconWrapClass}>
+                  <i className="fa-solid fa-gauge"></i>
+                </span>
+              </div>
+            )}
             <div
               className={profileBtnContainerClass}
               role="button"

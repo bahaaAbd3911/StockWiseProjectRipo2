@@ -140,6 +140,19 @@
     color: var(--color-on-primary);
 }
 
+/* The two switches side by side (DisplayToggles). */
+.displayTogglesClass {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.displayTogglesClass>div {
+    display: flex;
+    align-items: center;
+}
+
 .chooseLanguageContainerClass {
     height: 30px;
     width: 100px;
