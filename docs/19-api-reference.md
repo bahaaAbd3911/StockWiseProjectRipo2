@@ -10,7 +10,8 @@ Reading that file shows the same list with the handler for each line.
 - **U** logged in;
 - **UL** logged in + strict limit;
 - **V** logged in with a confirmed email;
-- **A** store admin;
+- **A** store staff: admin or super admin;
+- **O** store owner: super admin only (others get 403);
 - **PA** platform admin (only on the platform admin host).
 
 **Conventions:**
@@ -149,13 +150,13 @@ Reading that file shows the same list with the handler for each line.
 | Method | Path | Access | Notes |
 |---|---|---|---|
 | GET | `/api/admin/dashboard` | A | `?days=` (1–366, default 30) |
-| GET / POST | `/api/admin/users` | A | GET `?search= &role=`; POST `{first_name, last_name, email, phone?, password, role?, is_active?}` |
-| GET / PUT / DELETE | `/api/admin/users/{id}` | A | GET `{user, orders, favorites}`; empty password keeps it; safety rules in [14](14-admin-features.md) |
-| PUT | `/api/admin/settings` | A | `{storeName, logo, colors: {light, dark}, content: {hero, productsBanner, features, footer}, shipping: {fee, freeOver, cities: [{city, fee}]}}`; `shipping` null or left out = free shipping; fees 0–1000 |
-| POST | `/api/admin/settings/images` | A | multipart `image` → `{url}` |
-| GET / POST | `/api/admin/domains` | A | POST `{domain}` → the domain with `dns: {txt_name, txt_value, cname_target}` |
-| POST | `/api/admin/domains/{id}/verify`, `/primary` | A | |
-| DELETE | `/api/admin/domains/{id}` | A | |
+| GET / POST | `/api/admin/users` | A | GET `?search= &role=customer\|admin\|super_admin`; POST `{first_name, last_name, email, phone?, password, role?, is_active?}` |
+| GET / PUT / DELETE | `/api/admin/users/{id}` | A | GET `{user, orders, favorites}`; empty password keeps it; plain admins get 403 when the account is or would become staff; safety rules in [14](14-admin-features.md) |
+| PUT | `/api/admin/settings` | O | `{storeName, logo, colors: {light, dark}, content: {hero, productsBanner, features, footer}, shipping: {fee, freeOver, cities: [{city, fee}]}}`; `shipping` null or left out = free shipping; fees 0–1000 |
+| POST | `/api/admin/settings/images` | O | multipart `image` → `{url}` |
+| GET / POST | `/api/admin/domains` | O | POST `{domain}` → the domain with `dns: {txt_name, txt_value, cname_target}` |
+| POST | `/api/admin/domains/{id}/verify`, `/primary` | O | |
+| DELETE | `/api/admin/domains/{id}` | O | |
 | GET | `/api/admin/emails` | A | `?status=pending\|failed\|sent &kind= &to=` |
 | GET | `/api/admin/emails/summary` | A | |
 | GET / DELETE | `/api/admin/emails/{id}` | A | |

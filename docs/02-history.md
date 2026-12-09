@@ -195,3 +195,13 @@ short:
   Admin → Products. Since 2026-12-08 this lives in the shared cloud
   database and image bucket (and their backups), not in git.
 
+
+## Step 14: a store owner role
+
+- **Every admin could do everything**, including adding other admins and
+  changing the store's settings and domains. A new role, **super admin**
+  (`super_admin`, the store owner), now sits above admin. Only super admins
+  manage staff accounts, store settings and domains; admins keep running the
+  shop (products, orders, sales, debts, customers). Migration 000012 made
+  each store's oldest active admin its super admin and lets the database
+  accept only the three roles. See [14.2](14-admin-features.md).

@@ -15,6 +15,7 @@ import VerifyEmail from "./Pages/account/VerifyEmail";
 import ResetPassword from "./Pages/account/ResetPassword";
 import { DebtLink, OrderLink, ProductLink } from "./Pages/account/EmailLinks";
 import Invoice from "./Pages/account/Invoice";
+import OwnerGuard from "./layouts/AdminLayout/OwnerGuard";
 
 // The admin panel is loaded only when an admin opens it, so shoppers do not
 // download it.
@@ -90,8 +91,8 @@ function App() {
             <Route path="orders" element={<Orders />} />
             <Route path="users" element={<Users />} />
             <Route path="users/:userId" element={<UserProfile />} />
-            <Route path="settings" element={<StoreSettings />} />
-            <Route path="domains" element={<Domains />} />
+            <Route path="settings" element={<OwnerGuard><StoreSettings /></OwnerGuard>} />
+            <Route path="domains" element={<OwnerGuard><Domains /></OwnerGuard>} />
             <Route path="coupons" element={<Coupons />} />
             <Route path="offers" element={<Offers />} />
             <Route path="bundles" element={<Bundles />} />

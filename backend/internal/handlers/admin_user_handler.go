@@ -51,7 +51,7 @@ func (h *AdminUserHandler) Create(w http.ResponseWriter, r *http.Request) error 
 	if err := httpx.DecodeJSON(w, r, &in); err != nil {
 		return err
 	}
-	u, err := h.users.Create(r.Context(), in)
+	u, err := h.users.Create(r.Context(), actor(r), in)
 	if err != nil {
 		return err
 	}
@@ -68,7 +68,7 @@ func (h *AdminUserHandler) Update(w http.ResponseWriter, r *http.Request) error 
 	if err := httpx.DecodeJSON(w, r, &in); err != nil {
 		return err
 	}
-	u, err := h.users.Update(r.Context(), auth.UserID(r.Context()), id, in)
+	u, err := h.users.Update(r.Context(), actor(r), id, in)
 	if err != nil {
 		return err
 	}
@@ -81,9 +81,15 @@ func (h *AdminUserHandler) Delete(w http.ResponseWriter, r *http.Request) error 
 	if err != nil {
 		return err
 	}
-	msg, err := h.users.Delete(r.Context(), auth.UserID(r.Context()), id)
+	msg, err := h.users.Delete(r.Context(), actor(r), id)
 	if err != nil {
 		return err
 	}
 	return httpx.Message(w, http.StatusOK, msg)
+}
+
+// actor is the signed-in staff member making the request (set by Authenticate).
+func actor(r *http.Request) auth.Identity {
+	id, _ := auth.FromContext(r.Context())
+	return id
 }

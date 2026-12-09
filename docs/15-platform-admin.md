@@ -39,7 +39,7 @@ creates, **in one transaction**:
 
 1. the store record;
 2. its settings row (with its name);
-3. its admin account: role admin, email confirmed, **no usable password**;
+3. its owner account: role `super_admin`, email confirmed, **no usable password**;
 4. an invite token.
 
 Then the admin gets an email, sent as the store, with a link to **the

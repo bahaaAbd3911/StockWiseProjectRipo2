@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import * as authApi from "../api/auth";
 import { setUnauthorizedHandler, tokenStore } from "../api/client";
 import { toUser } from "../api/mappers";
+import { isStaffRole } from "../constants/userRoles";
 
 // Signed-in user + token handling. `ready` is false until a saved session has been checked.
 export function useSession() {
@@ -41,7 +42,8 @@ export function useSession() {
     user,
     ready,
     isSign: Boolean(user),
-    isAdmin: user?.role === "admin",
+    isAdmin: isStaffRole(user?.role), // admin or super_admin
+    isSuperAdmin: user?.role === "super_admin", // store owner
     signIn: async (email, password) => startSession(await authApi.login(email, password)),
     signUp: async (data) => startSession(await authApi.register(data)),
     signOut,

@@ -56,7 +56,9 @@ On **every** protected request, `Authenticate` asks the database for the
 user's current `is_active`, `role`, `token_version` and email status. So:
 
 - a deactivated account is locked out at once;
-- a role always comes from the database, never from the token alone;
+- a role always comes from the database, never from the token alone
+  (`customer`, `admin` or `super_admin`; a database CHECK allows only these,
+  see [14.2](14-admin-features.md));
 - a revoked token stops working at once.
 
 ## 7.4 Revocation: "log out everywhere"

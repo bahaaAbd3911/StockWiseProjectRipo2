@@ -48,7 +48,7 @@ func customerOn(t *testing.T, host string, storeID int64, email string) string {
 func adminOn(t *testing.T, host string, storeID int64, email string) string {
 	t.Helper()
 	customerOn(t, host, storeID, email)
-	if _, err := testDB.Exec(`UPDATE users SET role = 'admin' WHERE store_id = $1 AND email = $2`, storeID, email); err != nil {
+	if _, err := testDB.Exec(`UPDATE users SET role = 'super_admin' WHERE store_id = $1 AND email = $2`, storeID, email); err != nil {
 		t.Fatal(err)
 	}
 	return str(obj(mustOn(t, host, 200, "POST", "/api/login", "", J{"email": email, "password": "password123"}))["token"])

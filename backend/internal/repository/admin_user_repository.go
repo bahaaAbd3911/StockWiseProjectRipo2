@@ -128,10 +128,10 @@ func (r *AdminUserRepository) Delete(ctx context.Context, id int64) (deleted boo
 	return deleted, err
 }
 
-// ActiveAdmins counts active admin accounts other than `except`.
-func (r *AdminUserRepository) ActiveAdminsExcept(ctx context.Context, except int64) (int, error) {
+// ActiveSuperAdminsExcept counts active super admin (owner) accounts other than `except`.
+func (r *AdminUserRepository) ActiveSuperAdminsExcept(ctx context.Context, except int64) (int, error) {
 	var n int
 	err := r.db.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM users WHERE role = 'admin' AND is_active AND id <> $1`, except).Scan(&n)
+		`SELECT COUNT(*) FROM users WHERE role = 'super_admin' AND is_active AND id <> $1`, except).Scan(&n)
 	return n, err
 }

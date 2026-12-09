@@ -220,7 +220,7 @@ func TestFullShoppingFlow(t *testing.T) {
 	register(t, "alice@example.com")
 	register(t, "bob@example.com")
 	register(t, "admin@example.com")
-	if _, err := testDB.Exec(`UPDATE users SET role = 'admin' WHERE email = 'admin@example.com'`); err != nil {
+	if _, err := testDB.Exec(`UPDATE users SET role = 'super_admin' WHERE email = 'admin@example.com'`); err != nil {
 		t.Fatal(err)
 	}
 	status, dup := call(t, "POST", "/api/register", "", J{"first_name": "A", "last_name": "B",

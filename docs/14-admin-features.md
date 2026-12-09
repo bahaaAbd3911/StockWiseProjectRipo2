@@ -51,12 +51,26 @@ How the numbers are kept honest:
 Admins list and search users (with orders count and total spent), create,
 edit and deactivate them, and open one user's page (orders and favorites).
 
+A store has two staff roles:
+
+| Role | Can do |
+|---|---|
+| `admin` | the whole admin panel (products, categories, orders, sales, debts, waiting list, emails, exports) and **customer** accounts |
+| `super_admin` (store owner) | everything an admin can, plus **staff accounts** (create, promote, demote, delete admins and super admins), **store settings** and **domains** |
+
+The platform's new-store invite creates the store's first account as
+`super_admin`. Migration 000012 made each existing store's oldest active
+admin its super admin.
+
 The safety rules:
 
-- **An admin cannot remove their own admin rights**, so nobody locks
-  themselves out by mistake.
-- **The last admin can never be removed or demoted**, so a store always
-  has someone who can manage it.
+- **Only a super admin manages staff.** A plain admin gets 403 when the
+  account is, or would become, an admin or super admin. The admin panel
+  hides those buttons and the Store Settings and Domains pages.
+- **Nobody can change their own role or deactivate or delete themselves**,
+  so nobody locks themselves out by mistake.
+- **The last active super admin can never be removed or demoted**, so a
+  store always has an owner.
 - Deleting a user with orders deactivates them instead, because orders
   refer to them.
 - A new password, a role change or a deactivation logs that user out

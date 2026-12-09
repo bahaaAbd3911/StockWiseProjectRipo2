@@ -60,7 +60,7 @@ func (r *PlatformRepository) CreateAdmin(ctx context.Context, email, first, last
 // ---------- stores ----------
 
 const platformStoreColumns = `s.id, s.slug, s.name, s.status, s.currency, s.timezone,
-	(SELECT u.email FROM users u WHERE u.store_id = s.id AND u.role = 'admin' ORDER BY u.id LIMIT 1),
+	(SELECT u.email FROM users u WHERE u.store_id = s.id AND u.role IN ('admin', 'super_admin') ORDER BY u.id LIMIT 1),
 	(SELECT COUNT(*) FROM products p WHERE p.store_id = s.id AND p.is_active),
 	(SELECT COUNT(*) FROM users u WHERE u.store_id = s.id AND u.role = 'customer' AND u.is_active),
 	(SELECT COUNT(*) FROM orders o WHERE o.store_id = s.id AND o.status <> 'cancelled'),
@@ -143,7 +143,7 @@ func (r *PlatformRepository) CreateStore(ctx context.Context, in models.CreateSt
 		var userID int64
 		if err := tx.QueryRowContext(ctx, `
 			INSERT INTO users (store_id, first_name, last_name, email, password_hash, role, email_verified_at)
-			VALUES ($1, $2, $3, $4, $5, 'admin', NOW()) RETURNING id`,
+			VALUES ($1, $2, $3, $4, $5, 'super_admin', NOW()) RETURNING id`,
 			storeID, in.Admin.FirstName, in.Admin.LastName, in.Admin.Email, n.AdminPasswordHash).Scan(&userID); err != nil {
 			return err
 		}
@@ -170,7 +170,7 @@ func (r *PlatformRepository) NewInvite(ctx context.Context, storeID int64, token
 		var userID int64
 		err := tx.QueryRowContext(ctx, `
 			SELECT id, email, first_name FROM users
-			WHERE store_id = $1 AND role = 'admin' AND is_active ORDER BY id LIMIT 1`, storeID).Scan(&userID, &a.Email, &a.FirstName)
+			WHERE store_id = $1 AND role IN ('admin', 'super_admin') AND is_active ORDER BY id LIMIT 1`, storeID).Scan(&userID, &a.Email, &a.FirstName)
 		if errors.Is(err, sql.ErrNoRows) {
 			return apperr.NotFound("this store has no active admin")
 		}

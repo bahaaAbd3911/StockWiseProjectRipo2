@@ -29,6 +29,6 @@ func ValidateAdminUser(in *models.AdminUserInput, creating bool) error {
 	}
 	c.Add(in.Phone == "" || IsPhone(in.Phone), "phone", "must be a valid phone number")
 	c.MaxLen("phone", in.Phone, 20)
-	c.Add(in.Role == "customer" || in.Role == "admin", "role", "must be customer or admin")
+	c.Add(in.Role == "customer" || in.Role == "admin" || in.Role == "super_admin", "role", "must be customer, admin or super_admin")
 	return c.Err()
 }

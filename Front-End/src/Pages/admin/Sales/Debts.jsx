@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import * as salesApi from "../../../api/sales";
 import { fetchUsers } from "../../../api/admin";
+import { isStaffRole } from "../../../constants/userRoles";
 import {
   Button,
   Card,
@@ -173,7 +174,7 @@ function AllowCustomerModal({ onClose, onDone }) {
   useEffect(() => {
     let current = true;
     fetchUsers().then(
-      (list) => current && setUsers(list.filter((u) => u.role !== "admin")),
+      (list) => current && setUsers(list.filter((u) => !isStaffRole(u.role))),
       () => {},
     );
     return () => {

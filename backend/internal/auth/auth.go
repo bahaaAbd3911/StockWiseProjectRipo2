@@ -13,9 +13,18 @@ import (
 
 // Roles stored in users.role.
 const (
-	RoleCustomer = "customer"
-	RoleAdmin    = "admin"
+	RoleCustomer   = "customer"
+	RoleAdmin      = "admin"
+	RoleSuperAdmin = "super_admin" // store owner: everything an admin can do, plus staff, settings and domains
 )
+
+// ValidRole reports whether r is one of the roles above.
+func ValidRole(r string) bool {
+	return r == RoleCustomer || r == RoleAdmin || r == RoleSuperAdmin
+}
+
+// IsStaffRole reports whether r gives access to the admin panel.
+func IsStaffRole(r string) bool { return r == RoleAdmin || r == RoleSuperAdmin }
 
 // Identity is who is making the request. It is created by the authentication
 // middleware from the token plus a fresh database lookup, so Role is always the
@@ -26,7 +35,11 @@ type Identity struct {
 	EmailVerified bool
 }
 
-func (i Identity) IsAdmin() bool { return i.Role == RoleAdmin }
+// IsAdmin is true for every staff role (admin and super_admin).
+func (i Identity) IsAdmin() bool { return IsStaffRole(i.Role) }
+
+// IsSuperAdmin is true only for the store owner role.
+func (i Identity) IsSuperAdmin() bool { return i.Role == RoleSuperAdmin }
 
 // AccountInfo is what authentication needs to know about a user, read fresh
 // from the database on every protected request.

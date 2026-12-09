@@ -4,6 +4,7 @@ import { useState, useContext } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 
 import { AuthContext } from "../../../context/AuthContext";
+import { isStaffRole } from "../../../constants/userRoles";
 import { SignInValidation } from "../../../utils/helpers";
 import { signInFields, withFieldError } from "../../../data/authForms";
 import { useToast } from "../../../hooks/useToast";
@@ -24,7 +25,7 @@ function SignIn() {
     try {
       const user = await signIn(email.data.trim(), password.data);
       toast.success(`Welcome back, ${user.firstName}!`, `أهلاً بعودتك، ${user.firstName}!`);
-      navigate(user.role === "admin" ? "/admin" : "/client/home");
+      navigate(isStaffRole(user.role) ? "/admin" : "/client/home");
     } catch (err) {
       if (err.status === 401) {
         setFields((prev) => withFieldError(prev, 1, "Invalid email or password", "البريد الإلكتروني أو كلمة المرور غير صحيحة"));

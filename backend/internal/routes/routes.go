@@ -179,6 +179,10 @@ func New(db *sql.DB, cfg config.Config, mailer mail.Mailer) (*App, error) {
 	admin := func(pattern string, h httpx.HandlerFunc) {
 		mux.Handle(pattern, authenticate(middleware.RequireAdmin(httpx.Handle(h))))
 	}
+	// owner: the store owner only (role super_admin): store settings and domains.
+	owner := func(pattern string, h httpx.HandlerFunc) {
+		mux.Handle(pattern, authenticate(middleware.RequireSuperAdmin(httpx.Handle(h))))
+	}
 	// userLimited: logged in, plus the strict per-IP limit (stops guessing coupon codes).
 	userLimited := func(pattern string, h httpx.HandlerFunc) {
 		mux.Handle(pattern, middleware.RateLimit(authLimit)(authenticate(httpx.Handle(h))))
@@ -319,27 +323,27 @@ func New(db *sql.DB, cfg config.Config, mailer mail.Mailer) (*App, error) {
 	admin("GET /api/admin/waiting-list", waiting.AdminList)
 	admin("PUT /api/admin/waiting-list/{id}/status", waiting.AdminUpdateStatus)
 
-	// Categories, store settings and users (admin)
+	// Categories and users (admin; staff accounts are owner-only, checked in the service), store settings (owner)
 	admin("GET /api/admin/categories", categories.AdminList)
 	admin("POST /api/admin/categories", categories.Create)
 	admin("PUT /api/admin/categories/{id}", categories.Update)
 	admin("DELETE /api/admin/categories/{id}", categories.Delete)
-	admin("PUT /api/admin/settings", settings.Save)
-	admin("POST /api/admin/settings/images", uploads.SettingsImage) // banner images (multipart, field image)
+	owner("PUT /api/admin/settings", settings.Save)
+	owner("POST /api/admin/settings/images", uploads.SettingsImage) // banner images (multipart, field image)
 	admin("GET /api/admin/users", adminUsers.List)
 	admin("POST /api/admin/users", adminUsers.Create)
 	admin("GET /api/admin/users/{id}", adminUsers.Get)
 	admin("PUT /api/admin/users/{id}", adminUsers.Update)
 	admin("DELETE /api/admin/users/{id}", adminUsers.Delete)
 
-	// Custom domains (store admin), and the HTTPS check Caddy asks before issuing a certificate
+	// Custom domains (store owner), and the HTTPS check Caddy asks before issuing a certificate
 	domains := handlers.NewDomainHandler(services.NewDomainService(repository.NewDomainRepository(db), resolver, cfg.PlatformDomain,
 		func(s tenant.Store) string { return StoreHost(cfg, s) }), resolver, cfg.PlatformAdminHost)
-	admin("GET /api/admin/domains", domains.List)
-	admin("POST /api/admin/domains", domains.Add)
-	admin("POST /api/admin/domains/{id}/verify", domains.Verify)
-	admin("POST /api/admin/domains/{id}/primary", domains.SetPrimary)
-	admin("DELETE /api/admin/domains/{id}", domains.Delete)
+	owner("GET /api/admin/domains", domains.List)
+	owner("POST /api/admin/domains", domains.Add)
+	owner("POST /api/admin/domains/{id}/verify", domains.Verify)
+	owner("POST /api/admin/domains/{id}/primary", domains.SetPrimary)
+	owner("DELETE /api/admin/domains/{id}", domains.Delete)
 	public("GET /internal/tls-check", domains.TLSCheck)
 
 	// Coupons (admin)

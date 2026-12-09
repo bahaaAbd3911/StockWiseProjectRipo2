@@ -99,6 +99,23 @@ func RequireAdmin(next http.Handler) http.Handler {
 	})
 }
 
+// RequireSuperAdmin must run after Authenticate. It lets only the store owner
+// (super_admin) through: store settings and domains. Other users get 403.
+func RequireSuperAdmin(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		id, ok := auth.FromContext(r.Context())
+		if !ok {
+			httpx.WriteError(w, r, apperr.Unauthorized("authentication required"))
+			return
+		}
+		if !id.IsSuperAdmin() {
+			httpx.WriteError(w, r, apperr.Forbidden("only the store owner (super admin) can do this"))
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 // RequireVerifiedEmail must run after Authenticate. It stops customers whose
 // email address is not confirmed yet (403), e.g. before placing an order.
 // Admins are never blocked.

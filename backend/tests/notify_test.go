@@ -25,7 +25,7 @@ import (
 func makeAdmin(t *testing.T, email string) string {
 	t.Helper()
 	register(t, email)
-	if _, err := testDB.Exec(`UPDATE users SET role = 'admin' WHERE email = $1`, email); err != nil {
+	if _, err := testDB.Exec(`UPDATE users SET role = 'super_admin' WHERE email = $1`, email); err != nil {
 		t.Fatal(err)
 	}
 	return login(t, email, "password123")

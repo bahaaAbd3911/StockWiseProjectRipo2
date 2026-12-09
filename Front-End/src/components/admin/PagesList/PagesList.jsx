@@ -12,7 +12,7 @@ import { translations, mainPages, websitePages } from "./pagesConfig";
 import styles from "./PagesList.module.css";
 
 function PagesList() {
-  const { dark, lang, signOut } = useContext(AuthContext);
+  const { dark, lang, signOut, isSuperAdmin } = useContext(AuthContext);
   const { first, rest } = useBrand();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
@@ -59,10 +59,13 @@ function PagesList() {
 
         <nav className={styles.navigation}>
           <div className={styles.pagesGroup}>{mainPages.map(renderLink)}</div>
-          <div className={styles.websiteGroup}>
-            <p className={styles.groupTitle}>{t.website}</p>
-            {websitePages.map(renderLink)}
-          </div>
+          {/* Store settings and domains are for the store owner (super admin) only. */}
+          {isSuperAdmin && (
+            <div className={styles.websiteGroup}>
+              <p className={styles.groupTitle}>{t.website}</p>
+              {websitePages.map(renderLink)}
+            </div>
+          )}
         </nav>
 
         <button className={styles.logout} onClick={logout}>

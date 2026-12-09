@@ -1,7 +1,8 @@
 import { useState } from "react";
 
 import { Button, FormField, Modal, SelectInput, formGridClass } from "../../../../components/admin/ui";
-import { USER_ROLES, USER_STATUSES } from "../../../../constants/userRoles";
+import { USER_STATUSES } from "../../../../constants/userRoles";
+import { useStaffRules } from "../useStaffRules";
 import { pickLabel } from "../../../../utils/format";
 import { initialUserForm, toUser, validateUser } from "../userForm";
 import PasswordField from "./PasswordField";
@@ -11,6 +12,7 @@ const toOptions = (map, isAr) => Object.entries(map).map(([value, label]) => ({ 
 export default function UserFormModal({ user, users, isAr, tr, onSave, onClose }) {
   const [form, setForm] = useState(() => initialUserForm(user));
   const [errors, setErrors] = useState({});
+  const { roles } = useStaffRules();
   const update = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
   const field = (key) => ({ name: key, value: form[key], error: errors[key], onChange: (e) => update(key, e.target.value) });
 
@@ -50,7 +52,7 @@ export default function UserFormModal({ user, users, isAr, tr, onSave, onClose }
 
         <div className={formGridClass}>
           <FormField label={tr("Role", "الدور")}>
-            <SelectInput value={form.role} onChange={(v) => update("role", v)} options={toOptions(USER_ROLES, isAr)} />
+            <SelectInput value={form.role} onChange={(v) => update("role", v)} options={toOptions(roles, isAr)} />
           </FormField>
           <FormField label={tr("Status", "الحالة")}>
             <SelectInput value={form.status} onChange={(v) => update("status", v)} options={toOptions(USER_STATUSES, isAr)} />
