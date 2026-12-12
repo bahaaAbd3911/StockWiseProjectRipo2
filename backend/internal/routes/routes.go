@@ -132,7 +132,7 @@ func New(db *sql.DB, cfg config.Config, mailer mail.Mailer) (*App, error) {
 	cartSvc := services.NewCartService(cartRepo)
 	favoriteSvc := services.NewFavoriteService(favoriteRepo)
 	addressSvc := services.NewAddressService(addressRepo)
-	orderSvc := services.NewOrderService(orderRepo, userRepo, outbox, tpl)
+	orderSvc := services.NewOrderService(orderRepo, userRepo, outbox, tpl, cfg.StoreTimezone)
 	reviewSvc := services.NewReviewService(reviewRepo, catalogRepo)
 	offerSvc := services.NewOfferService(offerRepo, productRepo)
 	bundleSvc := services.NewBundleService(bundleRepo)
@@ -237,6 +237,7 @@ func New(db *sql.DB, cfg config.Config, mailer mail.Mailer) (*App, error) {
 	admin("DELETE /api/products/{id}", products.Delete)
 	admin("POST /api/products/{id}/images", products.AddImage) // by URL
 	admin("POST /api/admin/products/{id}/images/upload", uploads.ProductImage)
+	admin("POST /api/admin/images", uploads.AdminImage) // any admin form: multipart field image, returns {url}
 	admin("PUT /api/product-images/{id}/primary", products.SetPrimaryImage)
 	admin("DELETE /api/product-images/{id}", products.DeleteImage)
 	admin("POST /api/products/{id}/colors", products.AddColor)
@@ -273,6 +274,7 @@ func New(db *sql.DB, cfg config.Config, mailer mail.Mailer) (*App, error) {
 	admin("GET /api/admin/orders/{id}", orders.AdminGet)
 	admin("PUT /api/admin/orders/{id}/status", orders.AdminUpdateStatus)
 	admin("PUT /api/admin/orders/{id}/note", orders.AdminSetNote)
+	admin("PUT /api/admin/orders/{id}/delivery", orders.AdminSetDelivery)
 
 	// CSV downloads (admin)
 	exports := handlers.NewExportHandler(services.NewExportService(

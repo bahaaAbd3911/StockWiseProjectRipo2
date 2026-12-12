@@ -11,6 +11,7 @@ import { AuthContext } from "../../../../context/AuthContext";
 import { useShop } from "../../../../hooks/useShop";
 import { useLang } from "../../../../hooks/useLang";
 import { formatMoney } from "../../../../utils/format";
+import { DELIVERY_OPTIONS, formatDeliveryRange } from "../../../../constants/deliveryOptions";
 import FormHeader from "../FormHeader";
 import ReviewCard from "./ReviewCard";
 import { usePlaceOrder } from "../usePlaceOrder";
@@ -19,7 +20,8 @@ import { usePlaceOrder } from "../usePlaceOrder";
 function PlaceOrder({ setSelectedStage }) {
   const { dark, orderStages, orderFormFields: f } = useContext(AuthContext);
   const { cartInfo, cartCount } = useShop();
-  const { tr } = useLang();
+  const { tr, isAr } = useLang();
+  const delivery = DELIVERY_OPTIONS[f[6].data];
   const { placeOrder, placing } = usePlaceOrder();
   const total = cartInfo.total;
   const edit = tr("Edit", "تعديل");
@@ -43,7 +45,10 @@ function PlaceOrder({ setSelectedStage }) {
             [tr("Phone", "الهاتف"), f[1].data],
             [tr("Email", "البريد"), f[2].data],
             [tr("Address", "العنوان"), [f[3].data, f[4].data, f[5].data].filter(Boolean).join(", ")],
-            [tr("Delivery", "التوصيل"), f[6].data],
+            [tr("Delivery", "التوصيل"), delivery ? (isAr ? delivery.ar : delivery.en) : ""],
+            ...(f[6].data === "cash_on_delivery"
+              ? [[tr("Delivery Dates", "مواعيد التوصيل"), formatDeliveryRange(f[8].data, f[9].data, isAr)]]
+              : []),
           ]}
           onEdit={() => setSelectedStage(orderStages[0])}
           editLabel={edit}

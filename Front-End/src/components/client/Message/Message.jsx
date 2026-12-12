@@ -23,13 +23,13 @@ function Message({ mesgTxt, msgBGColor, reminder, arbMsgTxt }) {
       >
         <div>{lang === "arb" ? arbMsgTxt : mesgTxt}</div>
 
-        {reminder && (
+        {/* {reminder && (
           <div className={reminderClass}>
             {lang === "arb"
               ? "أرسل الي اشعارا عندما يتوفر المنتج"
               : "Reminde Me When It's Available"}
           </div>
-        )}
+        )} */}
       </motion.div>
     </>
   );

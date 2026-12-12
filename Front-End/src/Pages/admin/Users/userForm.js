@@ -7,6 +7,7 @@ export const initialUserForm = (user) => ({
   userEmail: user?.userEmail ?? "",
   userPassword: "",
   phone: user?.phone ?? "",
+  image: user?.image ?? "",
   role: user?.role ?? "customer",
   status: user?.status ?? "active",
 });
@@ -40,4 +41,5 @@ export const toUser = (form) => ({
   ...form,
   userFullName: form.userFullName.trim(),
   userEmail: form.userEmail.trim(),
+  image: form.image.trim(),
 });

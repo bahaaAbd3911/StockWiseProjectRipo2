@@ -107,3 +107,17 @@
     gap: 8px;
     margin-bottom: 14px;
 }
+
+/* Cash on delivery: the range of delivery days */
+.deliveryFields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.deliveryCurrent,
+.deliveryHint {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--adm-muted);
+}

@@ -22,14 +22,14 @@ function FavoritePage() {
 
   return (
     <div style={{ width: "min(1200px, 94%)", margin: "0 auto" }}>
-      <Header
+      {/* <Header
         icon={"fa-solid fa-heart"}
         title={"My Favorites"}
         arbTitle={"قائمة المفضلة"}
         subTitle={"Your saved items are here. Keep track of the products you love."}
         arbSubTitle={"العناصر المحفوظة موجودة هنا. تابع المنتجات التي تحبها."}
         img={favoriteImg}
-      />
+      /> */}
       <Products
         productsProp={items}
         emptyState={

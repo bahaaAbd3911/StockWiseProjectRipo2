@@ -14,6 +14,13 @@
   color: var(--adm-muted);
 }
 
+/* The "switched on" checkbox at the end of a form, on its own row. */
+.toggleRow {
+  justify-self: start;
+  padding: 4px 0 8px;
+  font-weight: 600;
+}
+
 .picker {
   display: flex;
   flex-direction: column;
@@ -95,5 +102,178 @@
 
   .summary {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Bundle product picker ---------- */
+.bundlePicker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.bundleSearch,
+.chosen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.searchWrap {
+  position: relative;
+}
+
+.searchWrap i {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 14px;
+  transform: translateY(-50%);
+  color: var(--adm-muted);
+}
+
+.searchWrap input {
+  padding-inline-start: 40px;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--adm-border);
+  border-radius: 12px;
+}
+
+.result,
+.chosenRow {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 10px;
+}
+
+.result {
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--adm-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.result:hover:not(:disabled) {
+  border-color: var(--adm-green);
+  background: var(--adm-soft);
+}
+
+.result:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.result > i {
+  font-size: 18px;
+  color: var(--adm-muted);
+}
+
+.resultAdded > i,
+.result:hover:not(:disabled) > i {
+  color: var(--adm-green);
+}
+
+.result img,
+.chosenRow img,
+.noImg {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--adm-soft);
+}
+
+.noImg {
+  display: grid;
+  place-items: center;
+  color: var(--adm-muted);
+}
+
+.resultText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.resultText strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chosen {
+  padding: 10px;
+  border: 1px solid var(--adm-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--adm-green) 4%, transparent);
+}
+
+.chosenError {
+  border-color: var(--color-danger);
+}
+
+.chosenHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px 4px;
+}
+
+.chosenRow {
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 120px) 72px auto;
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+}
+
+.qty {
+  padding-inline: 8px;
+}
+
+.chosenEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 24px 10px;
+  text-align: center;
+  color: var(--adm-muted);
+}
+
+.chosenEmpty i {
+  font-size: 26px;
+  color: var(--adm-green);
+}
+
+.errorText {
+  color: var(--color-danger);
+}
+
+@media (max-width: 760px) {
+  .bundlePicker {
+    grid-template-columns: 1fr;
+  }
+
+  .chosenRow {
+    grid-template-columns: 40px minmax(0, 1fr) 64px auto;
+  }
+
+  .chosenRow > :nth-child(3) {
+    grid-column: 2 / -1;
+    grid-row: 2;
   }
 }

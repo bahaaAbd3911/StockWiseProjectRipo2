@@ -38,5 +38,9 @@ export const postReview = async (productId, comment, rating) =>
 export const fetchSettings = () => api("/api/settings");
 export const saveSettings = (settings) => api("/api/admin/settings", { method: "PUT", body: settings });
 
+// Uploads a picture for any admin form (product, bundle, category icon, user
+// photo) and returns its URL; the form then saves that URL with the record.
+export const uploadAdminImage = async (file) => (await upload("/api/admin/images", file)).url;
+
 // Uploads a banner image for this store's settings and returns its URL.
 export const uploadSettingsImage = async (file) => (await upload("/api/admin/settings/images", file)).url;

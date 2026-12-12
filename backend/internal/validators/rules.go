@@ -151,6 +151,7 @@ func ValidateProduct(in *models.ProductInput) error {
 const (
 	MaxProductImages = 20
 	MaxProductColors = 30
+	MaxIconURL       = 2048 // categories.icon may hold an image URL
 )
 
 // ValidateCategory normalises and checks an admin category body.
@@ -162,7 +163,13 @@ func ValidateCategory(in *models.CategoryInput) error {
 	c.Required("name", in.Name)
 	c.MaxLen("name", in.Name, 100)
 	c.MaxLen("name_ar", in.NameAr, 100)
-	c.MaxLen("icon", in.Icon, 100)
+	// The icon is a Font Awesome class ("fa-solid fa-laptop") or a picture's URL.
+	if strings.Contains(in.Icon, "://") {
+		c.Add(IsHTTPURL(in.Icon), "icon", "must be an http(s) URL")
+		c.MaxLen("icon", in.Icon, MaxIconURL)
+	} else {
+		c.MaxLen("icon", in.Icon, 100)
+	}
 	return c.Err()
 }
 

@@ -1,6 +1,7 @@
 import { useShop } from "../../../hooks/useShop";
 import { useLang } from "../../../hooks/useLang";
 import { PAYMENT_METHODS } from "../../../constants/paymentMethods";
+import { formatDeliveryRange } from "../../../constants/deliveryOptions";
 import { formatDate, formatMoney, pickLabel } from "../../../utils/format";
 import styles from "./ClientOrdersPage.module.css";
 
@@ -50,6 +51,12 @@ export default function OrderDetails({ order }) {
         <span>
           <i className="fa-solid fa-wallet"></i> {pickLabel(PAYMENT_METHODS[order.paymentMethod], isAr)}
         </span>
+        {order.deliveryOption === "cash_on_delivery" && order.deliveryFrom && (
+          <span>
+            <i className="fa-solid fa-calendar-days"></i> {tr("Delivery", "التوصيل")}:{" "}
+            {formatDeliveryRange(order.deliveryFrom, order.deliveryTo, isAr)}
+          </span>
+        )}
         <span>
           <i className="fa-solid fa-clock"></i> {formatDate(order.createdAt, isAr, true)}
         </span>

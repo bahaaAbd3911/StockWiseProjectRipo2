@@ -125,6 +125,13 @@ func (s *ProductService) SetPrimaryImage(ctx context.Context, imageID int64) err
 	return s.catalog.SetPrimaryImage(ctx, imageID)
 }
 
+// StoreImage checks an uploaded picture and stores it without attaching it to
+// anything. It returns the file's public URL, which the admin then saves in a
+// form (a new product, a bundle, a category icon, a user's photo).
+func (s *ProductService) StoreImage(ctx context.Context, data []byte) (string, error) {
+	return saveImage(ctx, s.files, data)
+}
+
 // UploadImage checks an uploaded picture, stores it and adds it to the
 // product's images. If saving the row fails, the stored file is removed again.
 func (s *ProductService) UploadImage(ctx context.Context, productID int64, data []byte, isPrimary bool, displayOrder int) (models.ProductImage, error) {

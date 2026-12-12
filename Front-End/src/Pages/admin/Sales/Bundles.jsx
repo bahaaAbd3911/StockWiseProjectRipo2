@@ -8,17 +8,17 @@ import {
   EmptyState,
   FormField,
   IconButton,
+  ImageField,
   Modal,
   PageHeader,
-  SelectInput,
   formGridClass,
-  inputClass,
   tableClasses,
 } from "../../../components/admin/ui";
 import { useApiAction } from "../../../hooks/useApiAction";
 import { useCatalog } from "../../../hooks/useCatalog";
 import { useLang } from "../../../hooks/useLang";
 import { formatMoney } from "../../../utils/format";
+import BundleItemsPicker from "./BundleItemsPicker";
 import { ActiveToggle, DateRangeFields, SaleStatus } from "./shared";
 import { toLocalInput, useAdminList, useFormModal } from "./salesUtils";
 import styles from "./Sales.module.css";
@@ -37,10 +37,7 @@ const toForm = (b) => ({
     productId: i.productId,
     quantity: i.quantity,
     color: i.color,
-  })) ?? [
-    { productId: "", quantity: 1, color: "" },
-    { productId: "", quantity: 1, color: "" },
-  ],
+  })) ?? [],
 });
 
 // The status a bundle has right now (the API gives is_active and the dates).
@@ -62,22 +59,6 @@ export default function Bundles() {
   const [deleting, setDeleting] = useState(null);
   const { form, set, errors } = modal;
 
-  const productOptions = [
-    { value: "", label: tr("Choose a product…", "اختر منتجاً…") },
-    ...products.map((p) => ({
-      value: String(p.id),
-      label: isAr ? p.nameAr || p.name : p.name,
-    })),
-  ];
-  const setItem = (index, key, value) =>
-    set(
-      "items",
-      form.items.map((it, i) =>
-        i === index
-          ? { ...it, [key]: value, ...(key === "productId" && { color: "" }) }
-          : it,
-      ),
-    );
   // What the products would cost on their own (helps pick a bundle price).
   const separateTotal = form
     ? form.items.reduce((sum, it) => {
@@ -215,81 +196,13 @@ export default function Bundles() {
             />
 
             <div className={styles.full}>
-              <FormField
-                label={tr("Products in the bundle", "منتجات الباقة")}
-                error={errors?.items}
-              >
-                <div className={styles.items}>
-                  {form.items.map((it, index) => {
-                    const product = products.find(
-                      (p) => p.id === Number(it.productId),
-                    );
-                    const colors = product?.availableColors ?? [];
-                    return (
-                      <div className={styles.itemRow} key={index}>
-                        <SelectInput
-                          value={String(it.productId)}
-                          onChange={(v) => setItem(index, "productId", v)}
-                          options={productOptions}
-                          aria-label={tr("Product", "المنتج")}
-                        />
-                        <input
-                          type="number"
-                          min="1"
-                          max="100"
-                          className={inputClass}
-                          value={it.quantity}
-                          onChange={(e) =>
-                            setItem(index, "quantity", e.target.value)
-                          }
-                          aria-label={tr("Quantity", "الكمية")}
-                        />
-                        {colors.length > 0 ? (
-                          <SelectInput
-                            value={it.color}
-                            onChange={(v) => setItem(index, "color", v)}
-                            options={[
-                              { value: "", label: tr("Any color", "أي لون") },
-                              ...colors.map((c) => ({
-                                value: c.name,
-                                label: isAr ? c.nameAr : c.name,
-                              })),
-                            ]}
-                            aria-label={tr("Color", "اللون")}
-                          />
-                        ) : (
-                          <span />
-                        )}
-                        <IconButton
-                          icon="fa-solid fa-xmark"
-                          danger
-                          label={tr("Remove", "إزالة")}
-                          onClick={() =>
-                            set(
-                              "items",
-                              form.items.filter((_, i) => i !== index),
-                            )
-                          }
-                        />
-                      </div>
-                    );
-                  })}
-                  <div>
-                    <Button
-                      variant="outline"
-                      icon="fa-solid fa-plus"
-                      disabled={form.items.length >= 20}
-                      onClick={() =>
-                        set("items", [
-                          ...form.items,
-                          { productId: "", quantity: 1, color: "" },
-                        ])
-                      }
-                    >
-                      {tr("Add product", "إضافة منتج")}
-                    </Button>
-                  </div>
-                </div>
+              <FormField label={tr("Products in the bundle", "منتجات الباقة")}>
+                <BundleItemsPicker
+                  products={products}
+                  items={form.items}
+                  onChange={(items) => set("items", items)}
+                  error={errors?.items}
+                />
               </FormField>
             </div>
 
@@ -311,16 +224,15 @@ export default function Bundles() {
                   : undefined
               }
             />
-            <FormField
-              label={tr("Image URL (optional)", "رابط الصورة (اختياري)")}
+            <ImageField
+              label={tr("Bundle image (optional)", "صورة الباقة (اختياري)")}
               name="image"
               value={form.image}
-              placeholder="https://…"
-              onChange={(e) => set("image", e.target.value)}
+              onChange={(url) => set("image", url)}
               error={errors?.image_url}
               hint={tr(
-                "Empty: the first product's photo is used.",
-                "فارغ: تُستخدم صورة المنتج الأول.",
+                "A link or a file from your device. Empty: the first product's photo is used.",
+                "رابط أو ملف من جهازك. فارغ: تُستخدم صورة المنتج الأول.",
               )}
             />
             <DateRangeFields form={form} set={set} errors={errors} />

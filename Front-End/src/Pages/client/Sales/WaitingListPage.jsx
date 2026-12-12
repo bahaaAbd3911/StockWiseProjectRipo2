@@ -53,14 +53,14 @@ export default function WaitingListPage() {
 
   return (
     <div className={styles.page}>
-      <Header
+      {/* <Header
         icon={"fa-solid fa-bell"}
         title={"Waiting List"}
         arbTitle={"قائمة الانتظار"}
         subTitle={"We email you when these products are back in stock."}
         arbSubTitle={"سنرسل لك بريداً عندما تعود هذه المنتجات إلى المخزون."}
         img={favoriteImg}
-      />
+      /> */}
 
       {items === null && (
         <p className={styles.muted}>{tr("Loading…", "جارٍ التحميل…")}</p>

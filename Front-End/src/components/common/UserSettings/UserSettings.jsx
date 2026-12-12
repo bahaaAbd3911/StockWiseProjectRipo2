@@ -1,6 +1,7 @@
 // Import Style
 import {
   userSettingsContainerClass,
+  userPhotoClass,
   userSettingsContainerArbClass,
   settingArbClass,
   darkBgClass,
@@ -48,7 +49,11 @@ function UserSettings() {
             {isSign ? (
               <>
                 <div>
-                  <i className="fa-solid fa-user"></i>
+                  {user?.image ? (
+                    <img className={userPhotoClass} src={user.image} alt="" />
+                  ) : (
+                    <i className="fa-solid fa-user"></i>
+                  )}
                 </div>
                 <div>{user?.userFullName}</div>
                 <div

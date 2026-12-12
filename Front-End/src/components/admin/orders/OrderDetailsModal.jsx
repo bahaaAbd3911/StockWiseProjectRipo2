@@ -4,10 +4,11 @@ import OrderInfoGrid from "./OrderInfoGrid";
 import OrderItemsList from "./OrderItemsList";
 import OrderStatusControl from "./OrderStatusControl";
 import OrderNoteCard from "./OrderNoteCard";
+import OrderDeliveryCard from "./OrderDeliveryCard";
 import styles from "./orders.module.css";
 
 // `order` comes from the parent's (API-loaded) list, so it updates after a status change.
-// onNoteSaved: reload the list so the saved note shows.
+// onNoteSaved: reload the list so the saved note (or delivery dates) shows.
 export default function OrderDetailsModal({
   order,
   onChangeStatus,
@@ -43,6 +44,13 @@ export default function OrderDetailsModal({
       />
       <OrderInfoGrid order={order} isAr={isAr} tr={tr} />
       <OrderItemsList order={order} isAr={isAr} tr={tr} />
+      <OrderDeliveryCard
+        key={`${order.id}-${order.deliveryFrom}-${order.deliveryTo}`}
+        order={order}
+        isAr={isAr}
+        tr={tr}
+        onSaved={onNoteSaved}
+      />
       <OrderNoteCard
         key={order.id}
         order={order}

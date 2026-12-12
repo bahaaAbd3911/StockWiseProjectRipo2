@@ -69,11 +69,12 @@
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
+    width: 100%;
 }
 
 .btnContainerClass>div {
     height: 50px;
-    width: 210px;
+    width: 250px;
     gap: 10px;
     background-color: var(--mainButtonColor);
     padding: 15px;

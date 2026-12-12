@@ -27,6 +27,7 @@ const orderColumns = `
 	o.id, o.user_id, o.address_id, o.recipient_name, o.phone, o.city, o.area, o.street,
 	o.building_number, o.apartment_number, o.additional_instructions,
 	o.subtotal_amount, o.discount_amount, o.coupon_code, o.shipping_amount, o.total_amount,
+	o.delivery_option, to_char(o.delivery_date_from, 'YYYY-MM-DD'), to_char(o.delivery_date_to, 'YYYY-MM-DD'),
 	o.status, o.payment_method, o.payment_status, o.created_at, o.updated_at`
 
 // adminOrderColumns adds the customer (requires JOIN users u).
@@ -38,6 +39,7 @@ func scanOrder(s scanner, withCustomer bool) (models.Order, error) {
 	dest := []any{&o.ID, &o.UserID, &o.AddressID, &o.RecipientName, &o.Phone, &o.City, &o.Area, &o.Street,
 		&o.BuildingNumber, &o.ApartmentNumber, &o.AdditionalInstructions,
 		&o.SubtotalAmount, &o.DiscountAmount, &o.CouponCode, &o.ShippingAmount, &o.TotalAmount,
+		&o.DeliveryOption, &o.DeliveryDateFrom, &o.DeliveryDateTo,
 		&o.Status, &o.PaymentMethod, &o.PaymentStatus, &o.CreatedAt, &o.UpdatedAt}
 	var c models.OrderCustomer
 	var note string
@@ -74,7 +76,10 @@ func scanOrder(s scanner, withCustomer bool) (models.Order, error) {
 //  8. insert the order (address copy), items (name/price/offer copy), bundles
 //     (with their products), reduce stock, charge the debt account if pay later
 //  9. empty the cart
-func (r *OrderRepository) Checkout(ctx context.Context, userID int64, addressID *int64, method string) (int64, error) {
+//
+// delivery is the checked delivery option (and date range, for cash on delivery).
+func (r *OrderRepository) Checkout(ctx context.Context, userID int64, addressID *int64, method string,
+	delivery models.DeliveryChoice) (int64, error) {
 	var orderID int64
 	err := database.WithTx(ctx, r.db, func(tx *sql.Tx) error {
 		addr, err := checkoutAddress(ctx, tx, userID, addressID)
@@ -204,13 +209,16 @@ func (r *OrderRepository) Checkout(ctx context.Context, userID int64, addressID 
 			INSERT INTO orders (user_id, address_id, recipient_name, phone, city, area, street,
 			                    building_number, apartment_number, additional_instructions,
 			                    subtotal_amount, discount_amount, shipping_amount, total_amount, coupon_id, coupon_code,
-			                    status, payment_method, payment_status)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
+			                    status, payment_method, payment_status,
+			                    delivery_option, delivery_date_from, delivery_date_to)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19,
+			        $20, $21::date, $22::date)
 			RETURNING id`,
 			userID, addr.ID, addr.RecipientName, addr.Phone, addr.City, addr.Area, addr.Street,
 			addr.BuildingNumber, addr.ApartmentNumber, addr.AdditionalInstructions,
 			subtotal, discount, shipping, total, couponRef, couponCode,
 			models.OrderPending, method, paymentStatus,
+			delivery.Option, delivery.From, delivery.To,
 		).Scan(&orderID); err != nil {
 			return err
 		}
@@ -501,6 +509,30 @@ func (r *OrderRepository) SetAdminNote(ctx context.Context, orderID int64, note 
 		return apperr.NotFound("order not found")
 	}
 	return nil
+}
+
+// SetDeliveryWindow replaces a cash on delivery order's date range (admin).
+// The service has checked the dates; this refuses orders that are not cash on
+// delivery or are already delivered / cancelled.
+func (r *OrderRepository) SetDeliveryWindow(ctx context.Context, orderID int64, from, to string) error {
+	return database.WithTx(ctx, r.db, func(tx *sql.Tx) error {
+		var option, status string
+		if err := tx.QueryRowContext(ctx,
+			`SELECT delivery_option, status FROM orders WHERE id = $1 FOR UPDATE`, orderID,
+		).Scan(&option, &status); err != nil {
+			return apperr.FromDB(err, "order not found")
+		}
+		if option != models.DeliveryCashOnDelivery {
+			return apperr.Conflict("only cash on delivery orders have delivery dates")
+		}
+		if status == models.OrderDelivered || status == models.OrderCancelled {
+			return apperr.Conflict(fmt.Sprintf("the delivery dates of a %s order cannot be changed", status))
+		}
+		_, err := tx.ExecContext(ctx, `
+			UPDATE orders SET delivery_date_from = $2::date, delivery_date_to = $3::date, updated_at = NOW()
+			WHERE id = $1`, orderID, from, to)
+		return apperr.FromDB(err, "order not found")
+	})
 }
 
 // CancelByUser lets a customer cancel their own order while it is still pending.

@@ -10,6 +10,8 @@ const fromUserForm = (form) => ({
   password: form.userPassword ?? "",
   role: form.role,
   is_active: form.status !== "inactive",
+  // "" removes the photo; a link or an uploaded file's URL sets it.
+  profile_image_url: (form.image ?? "").trim(),
 });
 
 export const fetchUsers = async () =>
@@ -47,6 +49,14 @@ export const saveOrderNote = async (id, note) =>
     await api(`/api/admin/orders/${id}/note`, {
       method: "PUT",
       body: { note },
+    }),
+  );
+// A cash on delivery order's range of delivery days (YYYY-MM-DD). Returns the updated order.
+export const saveOrderDelivery = async (id, from, to) =>
+  toOrder(
+    await api(`/api/admin/orders/${id}/delivery`, {
+      method: "PUT",
+      body: { delivery_date_from: from, delivery_date_to: to },
     }),
   );
 export const fetchAdminOrder = async (id) =>

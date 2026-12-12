@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Button, FormField, Modal, SelectInput, formGridClass } from "../../../../components/admin/ui";
+import { Button, FormField, ImageField, Modal, SelectInput, formGridClass } from "../../../../components/admin/ui";
 import { USER_STATUSES } from "../../../../constants/userRoles";
 import { useStaffRules } from "../useStaffRules";
 import { pickLabel } from "../../../../utils/format";
@@ -35,6 +35,13 @@ export default function UserFormModal({ user, users, isAr, tr, onSave, onClose }
       }
     >
       <form id="userForm" onSubmit={submit} noValidate>
+        <ImageField
+          label={tr("Profile picture (optional)", "الصورة الشخصية (اختياري)")}
+          name="image"
+          value={form.image}
+          onChange={(url) => update("image", url)}
+        />
+
         <div className={formGridClass}>
           {user && <FormField label={tr("User ID", "معرف المستخدم")} name="userID" value={form.userID} readOnly disabled />}
           <FormField label={tr("Full name", "الاسم الكامل")} {...field("userFullName")} />

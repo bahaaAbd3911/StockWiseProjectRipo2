@@ -1,8 +1,9 @@
-import { FormField, formGridClass, selectClass } from "../ui";
+import { FormField, selectClass } from "../ui";
+import styles from "./products.module.css";
 
 export default function ProductNameFields({ form, errors, update, categories, lockCategory, tr, isAr }) {
   return (
-    <div className={formGridClass}>
+    <div className={styles.threeCols}>
       <FormField
         label={tr("Name (English)", "الاسم بالإنجليزية")}
         name="name"

@@ -39,7 +39,7 @@
 }
 
 .btnClass {
-    height: 25px;
+    height: fit-content;
     width: 200px;
     background-color: var(--mainButtonColor);
     color: var(--color-on-primary);
@@ -52,6 +52,7 @@
     cursor: pointer;
 
 }
+
 .EmptyMessageContainerClass {
     width: min(1100px, 94%);
     box-sizing: border-box;

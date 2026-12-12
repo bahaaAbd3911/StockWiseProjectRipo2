@@ -14,8 +14,10 @@ export const PAYMENT_KEYS = {
   "Pay Later": "pay_later",
 };
 
-// Field indexes: 0 name, 1 phone, 2 email, 3 city, 4 area, 5 address, 6 delivery, 7 payment.
+// Field indexes: 0 name, 1 phone, 2 email, 3 city, 4 area, 5 address, 6 delivery,
+// 7 payment, 8 / 9 first / last delivery day (cash on delivery only, may be empty).
 const SHIPPING_FIELDS = [0, 1, 2, 3, 4, 5, 6];
+const DELIVERY_DATES = [8, 9];
 
 export function usePlaceOrder() {
   const { orderFormFields, setorderFormFields, setOrderStages, resetOrderForm, openProfileTab } = useContext(AuthContext);
@@ -27,7 +29,9 @@ export function usePlaceOrder() {
   // Validates every step and flags the stages that still have errors.
   const validate = () => {
     const ok = submitOrderValidation(orderFormFields, setorderFormFields);
-    const shippingError = SHIPPING_FIELDS.some((i) => orderFormFields[i].data === "" || orderFormFields[i].flag);
+    const shippingError =
+      SHIPPING_FIELDS.some((i) => orderFormFields[i].data === "" || orderFormFields[i].flag) ||
+      (orderFormFields[6].data === "cash_on_delivery" && DELIVERY_DATES.some((i) => !orderFormFields[i].data));
     const paymentError = !orderFormFields[7].data;
     setOrderStages((prev) =>
       prev.map((stage, i) => ({ ...stage, alert: i === 0 ? !ok && shippingError : i === 1 ? !ok && paymentError : false })),
@@ -48,10 +52,13 @@ export function usePlaceOrder() {
           city: f[3],
           area: f[4],
           street: f[5],
-          additional_instructions: `${f[6]} · ${f[2]}`,
+          additional_instructions: f[2],
           is_default: true,
         },
         PAYMENT_KEYS[f[7]] ?? "cash_on_delivery",
+        f[6] === "cash_on_delivery"
+          ? { option: "cash_on_delivery", from: f[8], to: f[9] }
+          : { option: "standard" },
       );
       toast.success(`Order #${order.id} placed successfully!`, `تم تقديم الطلب #${order.id} بنجاح!`);
       resetOrderForm();

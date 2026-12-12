@@ -9,6 +9,7 @@ import {
 // Import Hooks
 import { useContext } from "react";
 import { AuthContext } from "../../../context/AuthContext";
+import CategoryIcon from "../../common/CategoryIcon/CategoryIcon";
 
 function ProductHeading({ productData }) {
   const { lang } = useContext(AuthContext);
@@ -22,7 +23,7 @@ function ProductHeading({ productData }) {
           <div>
             {lang === "arb" ? productData.categoryAr : productData.category}
           </div>
-          <div className={productData.icon}></div>
+          <CategoryIcon as="div" icon={productData.icon} />
         </div>
         <div className={productRateClass}>
           <span>{lang === "arb" ? "التقييم" : "Rating: "} </span>

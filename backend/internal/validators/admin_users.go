@@ -29,6 +29,14 @@ func ValidateAdminUser(in *models.AdminUserInput, creating bool) error {
 	}
 	c.Add(in.Phone == "" || IsPhone(in.Phone), "phone", "must be a valid phone number")
 	c.MaxLen("phone", in.Phone, 20)
+	if in.ProfileImageURL != nil { // keep "" (= remove the photo), unlike TrimOptional
+		v := strings.TrimSpace(*in.ProfileImageURL)
+		in.ProfileImageURL = &v
+	}
+	if in.ProfileImageURL != nil && *in.ProfileImageURL != "" {
+		checkOptionalURL(c, "profile_image_url", in.ProfileImageURL)
+		c.MaxLen("profile_image_url", *in.ProfileImageURL, 2048)
+	}
 	c.Add(in.Role == "customer" || in.Role == "admin" || in.Role == "super_admin", "role", "must be customer, admin or super_admin")
 	return c.Err()
 }

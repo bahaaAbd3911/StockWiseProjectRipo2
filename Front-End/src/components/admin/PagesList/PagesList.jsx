@@ -1,7 +1,11 @@
 import { useState, useContext } from "react";
 import { useNavigate } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRightFromBracket, faBars, faXmark } from "@fortawesome/free-solid-svg-icons";
+import {
+  faArrowRightFromBracket,
+  faBars,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 
 import { AuthContext } from "../../../context/AuthContext";
 import { useBrand } from "../../../hooks/useBrand";
@@ -27,7 +31,12 @@ function PagesList() {
   };
 
   const renderLink = (page) => (
-    <SidebarLink key={page.path} page={page} label={t[page.key]} onNavigate={close} />
+    <SidebarLink
+      key={page.path}
+      page={page}
+      label={t[page.key]}
+      onNavigate={close}
+    />
   );
 
   return (
@@ -43,7 +52,13 @@ function PagesList() {
         <FontAwesomeIcon icon={isOpen ? faXmark : faBars} />
       </button>
 
-      {isOpen && <button className={styles.overlay} onClick={close} aria-label="Close navigation" />}
+      {isOpen && (
+        <button
+          className={styles.overlay}
+          onClick={close}
+          aria-label="Close navigation"
+        />
+      )}
 
       <aside className={`${styles.pagesList} ${isOpen ? styles.open : ""}`}>
         <div className={styles.logo}>
@@ -52,7 +67,11 @@ function PagesList() {
             {first}
             <span>{rest}</span>
           </h2>
-          <button className={styles.closeButton} onClick={close} aria-label="Close navigation">
+          <button
+            className={styles.closeButton}
+            onClick={close}
+            aria-label="Close navigation"
+          >
             <FontAwesomeIcon icon={faXmark} />
           </button>
         </div>

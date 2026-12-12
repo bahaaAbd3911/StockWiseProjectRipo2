@@ -19,16 +19,27 @@ function SignIn() {
   const toast = useToast();
   const [fields, setFields] = useState(signInFields);
 
-  if (isSign) return <Navigate to={isAdmin ? "/admin" : "/client/home"} replace />;
+  if (isSign)
+    return <Navigate to={isAdmin ? "/admin" : "/client/home"} replace />;
 
   const submit = async ([email, password]) => {
     try {
       const user = await signIn(email.data.trim(), password.data);
-      toast.success(`Welcome back, ${user.firstName}!`, `أهلاً بعودتك، ${user.firstName}!`);
+      toast.success(
+        `Welcome back, ${user.firstName}!`,
+        `أهلاً بعودتك، ${user.firstName}!`,
+      );
       navigate(isStaffRole(user.role) ? "/admin" : "/client/home");
     } catch (err) {
       if (err.status === 401) {
-        setFields((prev) => withFieldError(prev, 1, "Invalid email or password", "البريد الإلكتروني أو كلمة المرور غير صحيحة"));
+        setFields((prev) =>
+          withFieldError(
+            prev,
+            1,
+            "Invalid email or password",
+            "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+          ),
+        );
       } else {
         toast.error(err.message, err.message);
       }
@@ -50,8 +61,11 @@ function SignIn() {
         validationFunction={SignInValidation}
         onSubmit={submit}
       />
-      <Link to="/reset-password" style={{ marginTop: 12, color: "var(--color-primary)" }}>
-        {lang === "arb" ? "نسيت كلمة المرور؟" : "Forgot your password?"}
+      <Link
+        to="/reset-password"
+        style={{ marginTop: 12, color: "var(--color-primary)" }}
+      >
+        {/* {lang === "arb" ? "نسيت كلمة المرور؟" : "Forgot your password?"} */}
       </Link>
     </div>
   );

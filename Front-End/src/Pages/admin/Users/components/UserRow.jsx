@@ -15,7 +15,7 @@ export default function UserRow({ user, index, isAr, tr, onEdit, onDelete }) {
       <td>{index}</td>
       <td>
         <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <Avatar name={user.userFullName} />
+          <Avatar name={user.userFullName} src={user.image} />
           {user.userFullName}
         </span>
       </td>

@@ -1,6 +1,8 @@
 import { useState } from "react";
 
-import { Button, FormField, Modal, formGridClass } from "../../../../components/admin/ui";
+import { Button, FormField, ImageField, Modal, formGridClass } from "../../../../components/admin/ui";
+import CategoryIcon from "../../../../components/common/CategoryIcon/CategoryIcon";
+import { isImageIcon } from "../../../../utils/categoryIcon";
 import { CATEGORY_ICONS } from "../../../../constants/categoryIcons";
 import IconPicker from "./IconPicker";
 import styles from "../Categories.module.css";
@@ -25,6 +27,7 @@ export default function CategoryFormModal({ category, categories, tr, onSave, on
   });
   const [errors, setErrors] = useState({});
   const update = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+  const customIcon = isImageIcon(form.icon);
 
   const submit = (e) => {
     e.preventDefault();
@@ -50,9 +53,23 @@ export default function CategoryFormModal({ category, categories, tr, onSave, on
           <FormField label={tr("Arabic name", "الاسم بالعربية")} name="nameAr" dir="rtl" value={form.nameAr} error={errors.nameAr} onChange={(e) => update("nameAr", e.target.value)} />
         </div>
 
-        <FormField label={tr("Icon", "الأيقونة")}>
+        <FormField label={tr("Icon", "الأيقونة")} hint={tr("Pick a ready icon, or use your own picture below", "اختر أيقونة جاهزة، أو استخدم صورتك الخاصة بالأسفل")}>
+          <div className={styles.iconCurrent}>
+            <span className={styles.iconPreview}>
+              <CategoryIcon icon={form.icon} />
+            </span>
+            {customIcon ? tr("Your own picture", "صورتك الخاصة") : tr("Ready icon", "أيقونة جاهزة")}
+          </div>
           <IconPicker value={form.icon} onChange={(icon) => update("icon", icon)} />
         </FormField>
+
+        <ImageField
+          label={tr("Or your own icon picture", "أو صورة أيقونة خاصة بك")}
+          name="iconImage"
+          value={customIcon ? form.icon : ""}
+          hint={tr("A link from the web or a file from your device (square pictures look best)", "رابط من الإنترنت أو ملف من جهازك (الصور المربعة أفضل)")}
+          onChange={(url) => update("icon", url || CATEGORY_ICONS[0])}
+        />
 
         <label className={styles.toggle}>
           <input type="checkbox" checked={form.isActive} onChange={(e) => update("isActive", e.target.checked)} />

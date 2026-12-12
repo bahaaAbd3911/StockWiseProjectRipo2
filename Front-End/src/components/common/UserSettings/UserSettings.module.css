@@ -103,6 +103,18 @@
     cursor: pointer;
 }
 
+.signSettingsClass {
+    align-items: center;
+}
+
+.userPhotoClass {
+    width: 26px;
+    height: 26px;
+    display: block;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
 .listContainerClass {
     position: absolute;
     top: 150%;

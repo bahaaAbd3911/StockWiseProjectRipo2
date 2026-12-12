@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 
 import * as adminApi from "../../../api/admin";
+import { AuthContext } from "../../../context/AuthContext";
 import { useApiAction } from "../../../hooks/useApiAction";
 
 // Loads users from the API and handles add / edit / delete.
 // `onChanged` lets the profile page refresh after an edit or delete.
 export function useUserCrud({ onSaved, onDeleted } = {}) {
   const { run, busy } = useApiAction();
+  const { user: me, refreshProfile } = useContext(AuthContext);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(null); // null = closed, {} = new
@@ -33,6 +35,8 @@ export function useUserCrud({ onSaved, onDeleted } = {}) {
             : await adminApi.updateUser(editing.userID, form);
         setEditing(null);
         await reload();
+        // Editing your own account (e.g. a new photo): update the top bar too.
+        if (saved.userID === me?.userID) refreshProfile().catch(() => {});
         onSaved?.(saved);
       },
       ["User saved", "تم حفظ المستخدم"],

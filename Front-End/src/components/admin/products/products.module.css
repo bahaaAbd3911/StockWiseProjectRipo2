@@ -27,23 +27,17 @@
     font-weight: 600;
 }
 
-.mediaRow {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
+/* Rows of short fields: names + category (3), price / discount / stock / rating (4). */
+.threeCols,
+.fourCols {
+    display: grid;
+    column-gap: 16px;
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
 
-.mediaRow > :first-child {
-    flex: 1;
-}
-
-.preview {
-    width: 70px;
-    height: 70px;
-    margin-top: 24px;
-    border-radius: 12px;
-    object-fit: cover;
-    border: 1px solid var(--adm-border);
+.fourCols {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 }
 
 .colors {

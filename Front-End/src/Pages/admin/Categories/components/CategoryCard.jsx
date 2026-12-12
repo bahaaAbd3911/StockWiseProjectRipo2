@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router";
 
 import { Card, IconButton, StatusBadge } from "../../../../components/admin/ui";
+import CategoryIcon from "../../../../components/common/CategoryIcon/CategoryIcon";
 import { isActiveCategory } from "../useCategoryCrud";
 import styles from "../Categories.module.css";
 
@@ -11,7 +12,7 @@ export default function CategoryCard({ category, count, isAr, tr, onEdit, onDele
   return (
     <Card className={styles.card} onClick={() => navigate(`/admin/categories/${category.id}`)}>
       <span className={styles.cardIcon}>
-        <i className={category.icon} />
+        <CategoryIcon icon={category.icon} />
       </span>
       <h3>{isAr ? category.nameAr : category.name}</h3>
       <p className={styles.count}>{tr(`${count} Products`, `${count} منتج`)}</p>

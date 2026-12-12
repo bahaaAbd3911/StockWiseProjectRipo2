@@ -9,6 +9,7 @@ import {
   categoryCountClass,
 } from "./featuredCategories.module.css";
 import { AuthContext } from "../../../context/AuthContext";
+import CategoryIcon from "../../common/CategoryIcon/CategoryIcon";
 import { useCatalog } from "../../../hooks/useCatalog";
 import { useLang } from "../../../hooks/useLang";
 
@@ -33,7 +34,7 @@ function Feature({ category }) {
       transition={{ duration: 0.25 }}
       onClick={open}
     >
-      <div className={`${category.icon} ${categoryIconClass}`}></div>
+      <CategoryIcon as="div" icon={category.icon} className={categoryIconClass} />
       <div>
         <div className={categoryNameClass}>{isAr ? category.nameAr : category.name}</div>
         <div className={categoryCountClass}>

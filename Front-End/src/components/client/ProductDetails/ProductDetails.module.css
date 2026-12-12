@@ -27,7 +27,7 @@
     min-width: 0;
 }
 
-.imagesContainerClass > div:first-child {
+.imagesContainerClass>div:first-child {
     aspect-ratio: 1 / 1;
     width: 100%;
     overflow: hidden;
@@ -35,7 +35,7 @@
     background: var(--color-bg);
 }
 
-.imagesContainerClass > div:first-child img {
+.imagesContainerClass>div:first-child img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -85,7 +85,7 @@
     gap: 18px;
 }
 
-.stockCaseClass > div {
+.stockCaseClass>div {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -136,7 +136,7 @@
     color: #f5b301;
 }
 
-.productDiscountClass > div {
+.productDiscountClass>div {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
@@ -180,7 +180,7 @@
     background: var(--color-bg);
 }
 
-.orderedProductCountClass > button {
+.orderedProductCountClass>button {
     width: 42px;
     height: 42px;
     border: none;
@@ -190,12 +190,12 @@
     cursor: pointer;
 }
 
-.orderedProductCountClass > button:disabled {
+.orderedProductCountClass>button:disabled {
     opacity: 0.35;
     cursor: not-allowed;
 }
 
-.orderedProductCountClass > span {
+.orderedProductCountClass>span {
     min-width: 40px;
     text-align: center;
     font-weight: 700;
@@ -240,7 +240,7 @@
     gap: 12px;
 }
 
-.btnContainerClass > button {
+.btnContainerClass>button {
     flex: 1 1 200px;
     display: flex;
     align-items: center;
@@ -256,21 +256,21 @@
     transition: background 0.2s, color 0.2s;
 }
 
-.btnContainerClass > button:first-child {
+.btnContainerClass>button:first-child {
     background: var(--color-primary);
     color: var(--color-on-primary);
 }
 
-.btnContainerClass > button:first-child:hover:not(:disabled) {
+.btnContainerClass>button:first-child:hover:not(:disabled) {
     background: var(--color-primary-hover);
 }
 
-.btnContainerClass > button:last-child {
+.btnContainerClass>button:last-child {
     background: transparent;
     color: var(--color-primary);
 }
 
-.btnContainerClass > button:disabled {
+.btnContainerClass>button:disabled {
     opacity: 0.55;
     cursor: not-allowed;
 }

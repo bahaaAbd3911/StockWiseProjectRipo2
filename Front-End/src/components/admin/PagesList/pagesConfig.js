@@ -61,8 +61,8 @@ export const mainPages = [
   { key: "coupons", path: "/admin/coupons", icon: faTicket },
   { key: "offers", path: "/admin/offers", icon: faTags },
   { key: "bundles", path: "/admin/bundles", icon: faBoxesStacked },
-  { key: "debts", path: "/admin/debts", icon: faWallet },
-  { key: "waiting", path: "/admin/waiting-list", icon: faBell },
+  // { key: "debts", path: "/admin/debts", icon: faWallet },
+  // { key: "waiting", path: "/admin/waiting-list", icon: faBell },
   { key: "emails", path: "/admin/emails", icon: faEnvelope },
 ];
 

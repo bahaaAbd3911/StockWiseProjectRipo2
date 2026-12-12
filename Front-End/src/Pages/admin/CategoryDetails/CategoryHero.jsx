@@ -1,4 +1,5 @@
 import { Button, Card, StatusBadge } from "../../../components/admin/ui";
+import CategoryIcon from "../../../components/common/CategoryIcon/CategoryIcon";
 import styles from "./CategoryDetails.module.css";
 
 export default function CategoryHero({ category, count, isAr, tr, onAdd }) {
@@ -7,7 +8,7 @@ export default function CategoryHero({ category, count, isAr, tr, onAdd }) {
   return (
     <Card className={styles.hero}>
       <span className={styles.heroIcon}>
-        <i className={category.icon} />
+        <CategoryIcon icon={category.icon} />
       </span>
 
       <div className={styles.heroText}>

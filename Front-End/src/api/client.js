@@ -53,9 +53,34 @@ const errorMessage = (data, fallback) => {
   return data?.error || data?.message || fallback;
 };
 
+// Reads in progress (GET requests), so a page can show a loader until the
+// data it asked for has arrived (see the admin layout).
+let pendingReads = 0;
+const pendingListeners = new Set();
+const setPendingReads = (delta) => {
+  pendingReads += delta;
+  pendingListeners.forEach((listener) => listener(pendingReads));
+};
+// listener(count) is called now and on every change; returns an unsubscribe function.
+export function subscribePendingReads(listener) {
+  pendingListeners.add(listener);
+  listener(pendingReads);
+  return () => pendingListeners.delete(listener);
+}
+
+async function send(path, options = {}) {
+  const isRead = (options.method ?? "GET") === "GET";
+  if (isRead) setPendingReads(1);
+  try {
+    return await request(path, options);
+  } finally {
+    if (isRead) setPendingReads(-1);
+  }
+}
+
 // token: send this token instead of the shop login (platform admin calls).
 // The "logged out" handler only runs for the shop login.
-async function send(
+async function request(
   path,
   { method = "GET", body, form, token: explicitToken } = {},
 ) {

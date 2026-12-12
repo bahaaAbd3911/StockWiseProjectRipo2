@@ -3,11 +3,13 @@ package services
 import (
 	"context"
 	"strings"
+	"time"
 
 	"ecommerce-backend/internal/apperr"
 	"ecommerce-backend/internal/models"
 	"ecommerce-backend/internal/notify"
 	"ecommerce-backend/internal/repository"
+	"ecommerce-backend/internal/tenant"
 	"ecommerce-backend/internal/validators"
 )
 
@@ -19,11 +21,28 @@ type OrderService struct {
 	users  *repository.UserRepository
 	outbox *notify.Outbox
 	tpl    *notify.Branding // each store's name, links and currency
+	// defaultLoc (STORE_TIMEZONE) decides which day an order was placed on,
+	// for stores without a time zone of their own.
+	defaultLoc *time.Location
+	now        func() time.Time
 }
 
 func NewOrderService(orders *repository.OrderRepository, users *repository.UserRepository,
-	outbox *notify.Outbox, tpl *notify.Branding) *OrderService {
-	return &OrderService{orders: orders, users: users, outbox: outbox, tpl: tpl}
+	outbox *notify.Outbox, tpl *notify.Branding, defaultLoc *time.Location) *OrderService {
+	if defaultLoc == nil {
+		defaultLoc = time.UTC
+	}
+	return &OrderService{orders: orders, users: users, outbox: outbox, tpl: tpl, defaultLoc: defaultLoc, now: time.Now}
+}
+
+// location is the store's own time zone, else the server's default.
+func (s *OrderService) location(ctx context.Context) *time.Location {
+	if st, ok := tenant.FromContext(ctx); ok && st.Timezone != "" {
+		if loc, err := time.LoadLocation(st.Timezone); err == nil {
+			return loc
+		}
+	}
+	return s.defaultLoc
 }
 
 // Checkout places an order from the cart and returns the created order.
@@ -40,7 +59,12 @@ func (s *OrderService) Checkout(ctx context.Context, userID int64, req models.Cr
 	if !models.IsPaymentMethod(method) {
 		return models.Order{}, validators.FieldError("payment_method", "must be cash_on_delivery or pay_later")
 	}
-	id, err := s.orders.Checkout(ctx, userID, req.AddressID, method)
+	delivery, err := validators.ValidateDelivery(req.DeliveryOption, req.DeliveryDateFrom, req.DeliveryDateTo,
+		s.now().In(s.location(ctx)))
+	if err != nil {
+		return models.Order{}, err
+	}
+	id, err := s.orders.Checkout(ctx, userID, req.AddressID, method, delivery)
 	if err != nil {
 		return models.Order{}, err
 	}
@@ -101,6 +125,25 @@ func (s *OrderService) SetNote(ctx context.Context, orderID int64, req models.Up
 		return models.Order{}, err
 	}
 	if err := s.orders.SetAdminNote(ctx, orderID, note); err != nil {
+		return models.Order{}, err
+	}
+	return s.orders.Get(ctx, orderID)
+}
+
+// SetDeliveryWindow changes a cash on delivery order's date range. The same
+// rule as at checkout applies, counted from the day the order was placed.
+func (s *OrderService) SetDeliveryWindow(ctx context.Context, orderID int64, req models.UpdateDeliveryWindowRequest) (models.Order, error) {
+	order, err := s.orders.Get(ctx, orderID)
+	if err != nil {
+		return models.Order{}, err
+	}
+	from, to := strings.TrimSpace(req.DateFrom), strings.TrimSpace(req.DateTo)
+	if order.DeliveryOption == models.DeliveryCashOnDelivery {
+		if err := validators.CheckDeliveryDates(from, to, order.CreatedAt.In(s.location(ctx))); err != nil {
+			return models.Order{}, err
+		}
+	}
+	if err := s.orders.SetDeliveryWindow(ctx, orderID, from, to); err != nil {
 		return models.Order{}, err
 	}
 	return s.orders.Get(ctx, orderID)

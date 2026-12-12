@@ -127,9 +127,10 @@ export function ShopProvider({ children }) {
   };
 
   // Saves the delivery address, places the order, then refreshes cart, orders and stock.
-  const checkout = async (address, paymentMethod) => {
+  // delivery: { option: "standard" } or { option: "cash_on_delivery", from, to } (YYYY-MM-DD).
+  const checkout = async (address, paymentMethod, delivery) => {
     const saved = await shopApi.createAddress(address);
-    const order = await shopApi.placeOrder(saved.id, paymentMethod);
+    const order = await shopApi.placeOrder(saved.id, paymentMethod, delivery);
     await Promise.all([data.refreshCart(), data.refreshOrders(), reloadCatalog()]);
     return order;
   };

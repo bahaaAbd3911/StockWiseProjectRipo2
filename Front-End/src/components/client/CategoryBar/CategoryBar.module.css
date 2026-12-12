@@ -1,0 +1,101 @@
+/* Full-width category strip. Wraps into centred rows on wide screens and
+   scrolls sideways on phones. */
+.bar {
+    width: 100%;
+    background-color: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    margin-top: 10px;
+}
+
+.list {
+    list-style: none;
+    margin: 0 auto;
+    padding: 10px 16px;
+    max-width: 1412px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+
+.item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-text);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.item i {
+    color: var(--color-primary);
+    font-size: 15px;
+}
+
+/* Underline that grows on hover, like a menu bar. */
+.item::after {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 4px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-primary);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+}
+
+.item:hover {
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary-hover);
+}
+
+.item:hover::after {
+    transform: scaleX(1);
+}
+
+.item:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.all {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.all i {
+    color: var(--color-on-primary);
+}
+
+.all:hover {
+    background-color: var(--color-primary-hover);
+    color: var(--color-on-primary);
+}
+
+.all::after {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .list {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .list::-webkit-scrollbar {
+        display: none;
+    }
+}

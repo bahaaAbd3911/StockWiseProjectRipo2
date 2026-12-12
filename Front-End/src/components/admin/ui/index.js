@@ -4,6 +4,8 @@ export { default as Card } from "./Card";
 export { default as ConfirmDialog } from "./ConfirmDialog";
 export { default as EmptyState } from "./EmptyState";
 export { default as FormField } from "./FormField";
+export { default as GalleryField } from "./GalleryField";
+export { default as ImageField } from "./ImageField";
 export { default as IconButton } from "./IconButton";
 export { default as Modal } from "./Modal";
 export { default as PageHeader } from "./PageHeader";

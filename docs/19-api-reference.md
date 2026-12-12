@@ -98,12 +98,13 @@ Reading that file shows the same list with the handler for each line.
 
 | Method | Path | Access | Notes |
 |---|---|---|---|
-| POST | `/api/orders` | V | `address_id?, payment_method? (cash_on_delivery \| pay_later)`; orders carry `subtotal_amount`, `discount_amount`, `shipping_amount`, `total_amount` |
+| POST | `/api/orders` | V | `address_id?, payment_method? (cash_on_delivery \| pay_later), delivery_option? (standard \| cash_on_delivery), delivery_date_from?, delivery_date_to?` (YYYY-MM-DD; required for cash_on_delivery, starting at least 4 days after the order date, ending at most 90 days after it); orders carry `subtotal_amount`, `discount_amount`, `shipping_amount`, `total_amount`, `delivery_option`, `delivery_date_from`, `delivery_date_to` |
 | GET | `/api/orders`, `/api/orders/{id}` | U | your own only |
 | POST | `/api/orders/{id}/cancel` | U | while pending |
 | GET | `/api/admin/orders`, `/api/admin/orders/{id}` | A | `?status= &payment_method=` |
 | PUT | `/api/admin/orders/{id}/status` | A | `status, payment_collected?` |
 | PUT | `/api/admin/orders/{id}/note` | A | `{note}` (at most 2000 characters, "" clears); admin order responses carry `admin_note`, `admin_note_updated_at`, customer ones never do |
+| PUT | `/api/admin/orders/{id}/delivery` | A | `{delivery_date_from, delivery_date_to}` for a cash on delivery order that is not delivered or cancelled; same date rule as checkout, counted from the order date |
 | GET | `/api/admin/exports/orders.csv` | A | `?from= &to=` (YYYY-MM-DD, store time) `&status= &payment_method=`, a CSV download |
 | GET | `/api/admin/exports/customers.csv` | A | CSV download |
 

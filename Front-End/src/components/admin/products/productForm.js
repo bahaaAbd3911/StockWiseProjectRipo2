@@ -27,7 +27,7 @@ export function validateProduct(form, tr) {
 
   if (!form.name.trim()) errors.name = tr("Name is required", "الاسم مطلوب");
   if (!form.nameAr.trim()) errors.nameAr = tr("Arabic name is required", "الاسم العربي مطلوب");
-  if (!form.image.trim()) errors.image = tr("Main image URL is required", "رابط الصورة الرئيسية مطلوب");
+  if (!form.image.trim()) errors.image = tr("Add a main image (link or upload)", "أضف صورة رئيسية (رابط أو رفع)");
   if (!form.category) errors.category = tr("Choose a category", "اختر تصنيفًا");
   if (!(price > 0)) errors.price = tr("Price must be greater than 0", "يجب أن يكون السعر أكبر من 0");
   if (discount < 0 || discount > 100) errors.discountValue = tr("Discount must be 0–100", "الخصم بين 0 و 100");

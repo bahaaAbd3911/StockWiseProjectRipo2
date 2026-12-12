@@ -231,6 +231,12 @@
     cursor: pointer;
 }
 
+/* In a form field (a flex column) the toolbar's flex-basis would become the
+   select's height, so there it takes the natural height and full width. */
+.field .select {
+    flex: none;
+}
+
 .inputError {
     border-color: var(--color-danger);
 }
@@ -240,11 +246,15 @@ textarea.input {
     resize: vertical;
 }
 
+/* A field grows with its content (textareas, previews, error text): a fixed
+   height made long content spill over the next field. min-width: 0 lets it
+   shrink inside grid columns instead of pushing the modal wider. */
 .field {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    margin-bottom: 14px;
+    min-width: 0;
+    margin-bottom: 16px;
 }
 
 .field label {
@@ -263,10 +273,106 @@ textarea.input {
     color: var(--color-danger);
 }
 
+/* Two even columns, so fields pair up the same way in every form. */
 .formGrid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    column-gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    align-items: start;
+}
+
+@media (max-width: 600px) {
+    .formGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ---------- Image fields (link or upload) ---------- */
+.imageField {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.imageThumb {
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border: 1px dashed var(--adm-border);
+    border-radius: 12px;
+    background: var(--adm-soft);
+    color: var(--adm-muted);
+    font-size: 28px;
+}
+
+.imageThumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.imageControls {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.imageActions,
+.galleryAdd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.galleryAdd .input {
+    flex: 1 1 220px;
+}
+
+.gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.galleryGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 10px;
+}
+
+.galleryItem {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px solid var(--adm-border);
+    border-radius: 10px;
+    background: var(--adm-soft);
+}
+
+.galleryItem img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.galleryItem .iconBtn {
+    position: absolute;
+    top: 4px;
+    inset-inline-end: 4px;
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+}
+
+@media (max-width: 520px) {
+    .imageField {
+        flex-direction: column;
+    }
 }
 
 /* ---------- Badges ---------- */
@@ -331,6 +437,13 @@ textarea.input {
 }
 
 /* ---------- Avatar ---------- */
+.avatarImg {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
 .avatar {
     width: 40px;
     height: 40px;
@@ -445,4 +558,57 @@ textarea.input {
     font-size: 36px;
     margin-bottom: 10px;
     color: var(--adm-green);
+}
+
+/* ---------- Page loader ---------- */
+.pageLoader {
+    min-height: 50vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--adm-muted);
+    font-weight: 600;
+}
+
+.pageLoader p {
+    margin: 0;
+}
+
+.pageLoaderOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    justify-content: flex-start;
+    padding-top: 22vh;
+    background: var(--adm-bg, var(--adm-surface));
+    animation: loaderFadeIn 0.15s ease-out;
+}
+
+.spinner {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 4px solid color-mix(in srgb, var(--adm-green) 20%, transparent);
+    border-top-color: var(--adm-green);
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes loaderFadeIn {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation-duration: 2.4s;
+    }
 }

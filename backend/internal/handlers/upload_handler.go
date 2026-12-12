@@ -148,3 +148,18 @@ func (h *UploadHandler) SettingsImage(w http.ResponseWriter, r *http.Request) er
 	}
 	return httpx.JSON(w, http.StatusCreated, map[string]string{"url": url})
 }
+
+// AdminImage: POST /api/admin/images (admin). Form field: image.
+// Stores a picture for any admin form and returns {url}; the form then saves
+// that URL with the record (product, bundle, category icon, user photo).
+func (h *UploadHandler) AdminImage(w http.ResponseWriter, r *http.Request) error {
+	f, err := h.readForm(w, r)
+	if err != nil {
+		return err
+	}
+	url, err := h.products.StoreImage(r.Context(), f.image)
+	if err != nil {
+		return err
+	}
+	return httpx.JSON(w, http.StatusCreated, map[string]string{"url": url})
+}

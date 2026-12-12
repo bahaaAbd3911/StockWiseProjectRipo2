@@ -21,22 +21,26 @@ function ShoppingCartPage() {
 
   return (
     <div>
-      <Header
+      {/* <Header
         icon={"fa-solid fa-cart-shopping"}
         title={"My Shopping Cart"}
         arbTitle={"سلة التسوق"}
         subTitle={"Review your items, then continue to checkout."}
         arbSubTitle={"راجع منتجاتك ثم تابع لإتمام الشراء."}
         img={cartImg}
-      />
+      /> */}
 
       {empty ? (
         <EmptyMessage
           img={cartImg}
           title={"Your cart is empty"}
           arbTitle={"سلة التسوق فارغة"}
-          subTitle={"Looks like you haven't added any products yet. Explore our collection and find something you'll love!"}
-          arbSubTitle={"يبدو أنك لم تُضِف أي منتجات بعد. استكشف مجموعتنا واعثر على ما يعجبك!"}
+          subTitle={
+            "Looks like you haven't added any products yet. Explore our collection and find something you'll love!"
+          }
+          arbSubTitle={
+            "يبدو أنك لم تُضِف أي منتجات بعد. استكشف مجموعتنا واعثر على ما يعجبك!"
+          }
         />
       ) : (
         <div className={styles.layout}>

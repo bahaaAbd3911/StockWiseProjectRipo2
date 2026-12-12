@@ -88,6 +88,12 @@ type Order struct {
 	// (nil, and so left out of the JSON, for customers).
 	AdminNote          *string        `json:"admin_note,omitempty"`
 	AdminNoteUpdatedAt *time.Time     `json:"admin_note_updated_at,omitempty"`
+	// DeliveryOption: standard or cash_on_delivery. Cash on delivery orders
+	// carry the range of days the customer wants it delivered (YYYY-MM-DD,
+	// both included); standard orders have no dates.
+	DeliveryOption     string         `json:"delivery_option"`
+	DeliveryDateFrom   *string        `json:"delivery_date_from"`
+	DeliveryDateTo     *string        `json:"delivery_date_to"`
 	Status             string         `json:"status"`
 	PaymentMethod      string         `json:"payment_method"`
 	PaymentStatus      string         `json:"payment_status"`
@@ -133,9 +139,46 @@ type OrderCustomer struct {
 // CreateOrderRequest: if AddressID is omitted, the default address is used.
 // PaymentMethod defaults to cash_on_delivery; pay_later charges the order to
 // the customer's debt account (needs a credit limit set by an admin).
+//
+// DeliveryOption defaults to standard. cash_on_delivery needs
+// DeliveryDateFrom / DeliveryDateTo (YYYY-MM-DD), starting at least
+// MinDeliveryLeadDays after today.
 type CreateOrderRequest struct {
-	AddressID     *int64 `json:"address_id"`
-	PaymentMethod string `json:"payment_method"`
+	AddressID        *int64 `json:"address_id"`
+	PaymentMethod    string `json:"payment_method"`
+	DeliveryOption   string `json:"delivery_option"`
+	DeliveryDateFrom string `json:"delivery_date_from"`
+	DeliveryDateTo   string `json:"delivery_date_to"`
+}
+
+// Delivery options (orders_delivery_option_check, migration 000014).
+const (
+	DeliveryStandard       = "standard"
+	DeliveryCashOnDelivery = "cash_on_delivery"
+)
+
+func IsDeliveryOption(s string) bool {
+	return s == DeliveryStandard || s == DeliveryCashOnDelivery
+}
+
+// Limits for a cash on delivery date range, counted in days from the day the
+// order was placed (store time): it starts at least MinDeliveryLeadDays later
+// and ends at most MaxDeliveryAheadDays later.
+const (
+	MinDeliveryLeadDays  = 4
+	MaxDeliveryAheadDays = 90
+)
+
+// DeliveryChoice is a checked delivery option; From / To are nil for standard.
+type DeliveryChoice struct {
+	Option   string
+	From, To *string
+}
+
+// UpdateDeliveryWindowRequest: PUT /api/admin/orders/{id}/delivery.
+type UpdateDeliveryWindowRequest struct {
+	DateFrom string `json:"delivery_date_from"`
+	DateTo   string `json:"delivery_date_to"`
 }
 
 // UpdateOrderStatusRequest: PaymentCollected only matters when a cash order is

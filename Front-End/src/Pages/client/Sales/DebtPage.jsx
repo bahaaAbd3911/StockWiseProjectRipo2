@@ -38,14 +38,14 @@ export default function DebtPage() {
 
   return (
     <div className={styles.page}>
-      <Header
+      {/* <Header
         icon={"fa-solid fa-wallet"}
         title={"My Balance"}
         arbTitle={"رصيدي"}
         subTitle={"What you owe the store and your pay-later history."}
         arbSubTitle={"المبلغ المستحق عليك وسجل الدفع لاحقاً."}
         img={cartImg}
-      />
+      /> */}
 
       {loading && (
         <p className={styles.muted}>{tr("Loading…", "جارٍ التحميل…")}</p>

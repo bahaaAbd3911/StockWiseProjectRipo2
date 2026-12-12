@@ -5,6 +5,7 @@
 }
 
 .content {
+    position: relative; /* the page loader overlay covers this area */
     flex: 1;
     min-width: 0;
     padding: 28px;

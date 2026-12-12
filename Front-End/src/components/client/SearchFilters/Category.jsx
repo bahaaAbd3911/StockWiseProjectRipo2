@@ -12,6 +12,7 @@ import {
 // Import Hooks
 import { useContext } from "react";
 import { AuthContext } from "../../../context/AuthContext";
+import CategoryIcon from "../../common/CategoryIcon/CategoryIcon";
 function Category({ data, setCategories }) {
   const { dark, lang, setSearchFilters } =
     useContext(AuthContext);
@@ -34,7 +35,7 @@ function Category({ data, setCategories }) {
         }}
       >
         <div className={iconAndNameContainerClass}>
-          <div className={`${categoryNameClass} ${data.icon}`}></div>
+          <CategoryIcon as="div" icon={data.icon} className={categoryNameClass} />
           <div className={categoryIconClass}>
             {lang === "arb" ? data.nameAr : data.name}
           </div>

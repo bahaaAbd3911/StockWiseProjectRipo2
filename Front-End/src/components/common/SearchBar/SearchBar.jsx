@@ -148,6 +148,7 @@ function SearchBar() {
             <div
               className={heartLoveClass}
               role="button"
+              title={lang === "arb" ? "المفضلة" : "Favorites"}
               aria-label={lang === "arb" ? "المفضلة" : "Favorites"}
               onClick={() => openTab(3)}
             >
@@ -164,6 +165,7 @@ function SearchBar() {
             <div
               className={shoppingCartClass}
               role="button"
+              title={lang === "arb" ? "سلة التسوق" : "Cart"}
               aria-label={lang === "arb" ? "سلة التسوق" : "Cart"}
               onClick={() => openTab(2)}
             >
@@ -196,6 +198,7 @@ function SearchBar() {
             <div
               className={profileBtnContainerClass}
               role="button"
+              title={isSign ? (lang === "arb" ? "الصفحة الشخصية" : "Profile") : lang === "arb" ? "تسجيل الدخول" : "Sign in"}
               aria-label={lang === "arb" ? "الصفحة الشخصية" : "Profile"}
               onClick={() => (isSign ? openTab(0) : navigate("/signIn"))}
             >

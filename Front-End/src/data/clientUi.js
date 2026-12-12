@@ -17,9 +17,10 @@ export const ORDER_STAGES = [
 ].map((stage, index) => ({ ...stage, isSelected: index === 0, alert: false }));
 
 // Checkout fields by index: 0 name, 1 phone, 2 email, 3 city, 4 area,
-// 5 address details, 6 delivery option, 7 payment method.
+// 5 address details, 6 delivery option (standard | cash_on_delivery),
+// 7 payment method, 8 / 9 first / last delivery day (cash on delivery only).
 export const emptyOrderForm = () =>
-  Array.from({ length: 8 }, (_, index) => ({
+  Array.from({ length: 10 }, (_, index) => ({
     data: "",
     flag: false,
     errorMsg: "",

@@ -75,6 +75,7 @@
     padding: 10px 10px;
     cursor: pointer;
     transition: all 0.3s;
+    height: 50px;
 }
 
 .darkCategoryContaienrClass>* {

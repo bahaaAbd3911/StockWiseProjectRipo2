@@ -29,6 +29,8 @@ type AdminUserInput struct {
 	Password  string `json:"password"`
 	Role      string `json:"role"` // customer (default) | admin
 	IsActive  *bool  `json:"is_active"`
+	// ProfileImageURL: omitted keeps the current photo, "" removes it, a URL sets it.
+	ProfileImageURL *string `json:"profile_image_url"`
 }
 
 type AdminUserFilter struct {

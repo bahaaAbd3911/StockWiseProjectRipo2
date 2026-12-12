@@ -135,6 +135,15 @@ How verification and certificates work, and why: [05-multi-tenancy.md](05-multi-
 
 ## 14.5 Order notes, invoices and CSV exports
 
+**Delivery dates (cash on delivery).** At checkout the customer picks a
+delivery option: *Standard Delivery*, or *Cash On Delivery* with a range of
+days to receive the order. The range must start at least 4 days after the
+order date and end at most 90 days after it (store time zone). It is stored
+in `orders.delivery_option`, `delivery_date_from` and `delivery_date_to`
+(migration 000014). Admins can change the range in the order window
+(`PUT /api/admin/orders/{id}/delivery`) under the same rule, until the
+order is delivered or cancelled.
+
 **Private order notes.** Each order has one note for the store's team, for
 example "deliver after 5 pm" or "gift wrap". It's edited in the order window
 (`PUT /api/admin/orders/{id}/note`, at most 2000 characters; empty clears

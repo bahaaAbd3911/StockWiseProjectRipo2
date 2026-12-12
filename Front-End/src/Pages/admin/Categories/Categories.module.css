@@ -100,6 +100,26 @@
 }
 
 /* ---------- Icon picker ---------- */
+.iconCurrent {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--adm-muted);
+}
+
+.iconPreview {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--adm-green);
+    color: var(--color-on-primary);
+    font-size: 22px;
+}
+
 .iconGrid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));

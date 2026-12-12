@@ -17,7 +17,7 @@ func NewOrderHandler(orders *services.OrderService) *OrderHandler {
 	return &OrderHandler{orders: orders}
 }
 
-// Checkout: POST /api/orders {address_id?, payment_method?}
+// Checkout: POST /api/orders {address_id?, payment_method?, delivery_option?, delivery_date_from?, delivery_date_to?}
 // address_id omitted = default address; payment_method omitted = cash_on_delivery
 func (h *OrderHandler) Checkout(w http.ResponseWriter, r *http.Request) error {
 	var req models.CreateOrderRequest
@@ -106,6 +106,23 @@ func (h *OrderHandler) AdminSetNote(w http.ResponseWriter, r *http.Request) erro
 		return err
 	}
 	order, err := h.orders.SetNote(r.Context(), id, req)
+	if err != nil {
+		return err
+	}
+	return httpx.JSON(w, http.StatusOK, order)
+}
+
+// AdminSetDelivery: PUT /api/admin/orders/{id}/delivery {delivery_date_from, delivery_date_to}
+func (h *OrderHandler) AdminSetDelivery(w http.ResponseWriter, r *http.Request) error {
+	id, err := httpx.PathID(r, "id")
+	if err != nil {
+		return err
+	}
+	var req models.UpdateDeliveryWindowRequest
+	if err := httpx.DecodeJSON(w, r, &req); err != nil {
+		return err
+	}
+	order, err := h.orders.SetDeliveryWindow(r.Context(), id, req)
 	if err != nil {
 		return err
 	}

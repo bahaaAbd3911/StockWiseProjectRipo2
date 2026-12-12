@@ -1,4 +1,5 @@
-import { FormField, formGridClass } from "../ui";
+import { FormField } from "../ui";
+import styles from "./products.module.css";
 
 // Out-of-stock is derived from the stock count (0 = out of stock).
 export default function ProductPricingFields({ form, errors, update, tr }) {
@@ -15,7 +16,7 @@ export default function ProductPricingFields({ form, errors, update, tr }) {
   );
 
   return (
-    <div className={formGridClass}>
+    <div className={styles.fourCols}>
       {numberField("price", tr("Price (JOD)", "السعر (دينار)"), { min: 0, step: "0.01" })}
       {numberField("discountValue", tr("Discount %", "الخصم %"), { min: 0, max: 100 })}
       {numberField("count", tr("Stock count (0 = out of stock)", "الكمية (0 = نفد)"), { min: 0, step: 1 })}

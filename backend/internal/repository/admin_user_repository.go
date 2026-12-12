@@ -72,10 +72,10 @@ var errEmailTaken = apperr.Validation(map[string]string{"email": "an account wit
 func (r *AdminUserRepository) Create(ctx context.Context, in models.AdminUserInput, passwordHash string) (int64, error) {
 	var id int64
 	err := r.db.QueryRowContext(ctx, `
-		INSERT INTO users (first_name, last_name, email, password_hash, phone, role, is_active, email_verified_at)
-		VALUES ($1, $2, $3, $4, NULLIF($5, ''), $6, COALESCE($7, TRUE), NOW())
+		INSERT INTO users (first_name, last_name, email, password_hash, phone, role, is_active, email_verified_at, profile_image_url)
+		VALUES ($1, $2, $3, $4, NULLIF($5, ''), $6, COALESCE($7, TRUE), NOW(), NULLIF($8::text, ''))
 		RETURNING id`,
-		in.FirstName, in.LastName, in.Email, passwordHash, in.Phone, in.Role, in.IsActive).Scan(&id)
+		in.FirstName, in.LastName, in.Email, passwordHash, in.Phone, in.Role, in.IsActive, in.ProfileImageURL).Scan(&id)
 	if apperr.IsUniqueViolation(err, "users_email_key") {
 		return 0, errEmailTaken
 	}
@@ -93,9 +93,10 @@ func (r *AdminUserRepository) Update(ctx context.Context, id int64, in models.Ad
 				password_hash = COALESCE($7::text, password_hash),
 				token_version = token_version + CASE
 					WHEN $7::text IS NOT NULL OR role <> $5::text OR (is_active AND $6::boolean IS FALSE) THEN 1 ELSE 0 END,
+				profile_image_url = CASE WHEN $9::text IS NULL THEN profile_image_url ELSE NULLIF($9::text, '') END,
 				updated_at = NOW()
 			WHERE id = $8`,
-			in.FirstName, in.LastName, in.Email, in.Phone, in.Role, in.IsActive, passwordHash, id)
+			in.FirstName, in.LastName, in.Email, in.Phone, in.Role, in.IsActive, passwordHash, id, in.ProfileImageURL)
 		if apperr.IsUniqueViolation(err, "users_email_key") {
 			return errEmailTaken
 		}

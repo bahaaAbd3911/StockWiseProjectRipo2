@@ -71,12 +71,18 @@ Write-Host ""
 Write-Host "  StockWise - starting up" -ForegroundColor Green
 Write-Host "  ------------------------"
 
-# ---- 1. Docker Desktop ----
+# ---- 1. Docker Desktop (or Go, on a PC without Docker) ----
+# Without Docker the API runs straight from the source with Go, using
+# backend\.env as it is (e.g. the shared cloud database in DATABASE_URL).
+$useGo = $false
 Step "Docker Desktop"
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-    Fail "Docker is not installed. Install Docker Desktop from docker.com, then run this again."
-}
-if (Test-Docker) {
+    if (-not (Get-Command go -ErrorAction SilentlyContinue)) {
+        Fail "Neither Docker nor Go is installed. Install Docker Desktop from docker.com (or Go from go.dev), then run this again."
+    }
+    $useGo = $true
+    Say "not installed - the API will run with Go instead"
+} elseif (Test-Docker) {
     Say "already running"
 } else {
     $candidates = @(
@@ -95,15 +101,34 @@ if (Test-Docker) {
 
 # ---- 2. Database and API ----
 Step "Database and API"
-if ((Invoke-Native { docker compose -f $compose up -d } -Quiet) -ne 0) {
-    Fail "Docker could not start the database and API. Check that backend\.env exists and contains DEV_DB_PASSWORD (see docs\20-running-locally.md)."
-}
-Say "waiting for the API (the first start after an update compiles it, about a minute)"
-$apiOk = Wait-Until {
+function Test-Api {
     try { (Invoke-RestMethod -Uri $apiHealth -TimeoutSec 3).status -eq 'ok' } catch { $false }
-} 300
-if (-not $apiOk) {
-    Fail "The API did not become ready. To see why, run this in the backend folder:  docker compose -f docker-compose.dev.yml logs api"
+}
+if ($useGo) {
+    if (Test-Api) {
+        Say "already running"
+    } else {
+        if (-not (Test-Path (Join-Path $backend '.env'))) {
+            Fail "backend\.env is missing. Copy it from another PC (see docs\20-running-locally.md), then run this again."
+        }
+        Say "starting it with Go in its own window (close that window to stop the API)"
+        Start-Process powershell -WorkingDirectory $backend -ArgumentList @(
+            '-NoExit', '-NoProfile', '-Command',
+            "`$host.UI.RawUI.WindowTitle = 'StockWise API - close this window to stop it'; go run ./cmd/api"
+        )
+        Say "waiting for the API (the first start compiles it, about a minute)"
+        if (-not (Wait-Until { Test-Api } 300)) {
+            Fail "The API did not become ready. Look at the 'StockWise API' window for the error."
+        }
+    }
+} else {
+    if ((Invoke-Native { docker compose -f $compose up -d } -Quiet) -ne 0) {
+        Fail "Docker could not start the database and API. Check that backend\.env exists and contains DEV_DB_PASSWORD (see docs\20-running-locally.md)."
+    }
+    Say "waiting for the API (the first start after an update compiles it, about a minute)"
+    if (-not (Wait-Until { Test-Api } 300)) {
+        Fail "The API did not become ready. To see why, run this in the backend folder:  docker compose -f docker-compose.dev.yml logs api"
+    }
 }
 Say "ready"
 
@@ -160,8 +185,12 @@ Write-Host "    Shop         $shopUrl"
 Write-Host "    Admin panel  $shopUrl/admin"
 Write-Host ""
 Write-Host "  Emails (confirmation, password reset, orders) are not sent from this"
-Write-Host "  computer; they are printed in the API log. To see them, run in the"
-Write-Host "  backend folder:  docker compose -f docker-compose.dev.yml logs api"
+if ($useGo) {
+    Write-Host "  computer; they are printed in the 'StockWise API' window."
+} else {
+    Write-Host "  computer; they are printed in the API log. To see them, run in the"
+    Write-Host "  backend folder:  docker compose -f docker-compose.dev.yml logs api"
+}
 Write-Host ""
 if (-not $NoBrowser) {
     Start-Process $shopUrl

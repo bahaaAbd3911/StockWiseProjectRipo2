@@ -129,6 +129,10 @@ export const toOrder = (o) => {
     // Admin endpoints only: the store's private note.
     adminNote: o.admin_note ?? "",
     adminNoteUpdatedAt: o.admin_note_updated_at ?? null,
+    // standard | cash_on_delivery; cash on delivery orders carry the chosen days (YYYY-MM-DD).
+    deliveryOption: o.delivery_option ?? "standard",
+    deliveryFrom: o.delivery_date_from ?? null,
+    deliveryTo: o.delivery_date_to ?? null,
     paymentMethod: o.payment_method,
     paymentStatus: o.payment_status,
     status: o.status,

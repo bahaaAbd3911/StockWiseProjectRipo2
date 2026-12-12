@@ -1,3 +1,5 @@
+import { checkDeliveryDates } from "../constants/deliveryOptions";
+
 export function calcCountForEachRate(comments) {
   const rates = [0, 0, 0, 0, 0];
 
@@ -398,6 +400,11 @@ export function submitOrderValidation(inputsList, setSignFormData) {
   // Delivery Option Validation
   if (!deliveryOption) {
     setError(6, "Please Select A Delivery Option", "يرجى اختيار طريقة التوصيل");
+  } else if (deliveryOption === "cash_on_delivery") {
+    // The range of days to deliver: at least 4 days after today.
+    const dates = checkDeliveryDates(inputsList[8]?.data ?? "", inputsList[9]?.data ?? "");
+    if (dates.from) setError(8, ...dates.from);
+    if (dates.to) setError(9, ...dates.to);
   }
 
   // Payment Method Validation

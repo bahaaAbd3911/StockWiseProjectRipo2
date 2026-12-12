@@ -15,7 +15,7 @@ export default function ProfileCard({ user, isAr, tr, onEdit, onDelete }) {
 
   return (
     <Card className={styles.profile}>
-      <Avatar name={user.userFullName} size={92} />
+      <Avatar name={user.userFullName} src={user.image} size={92} />
 
       <div className={styles.identity}>
         <h1>{user.userFullName}</h1>

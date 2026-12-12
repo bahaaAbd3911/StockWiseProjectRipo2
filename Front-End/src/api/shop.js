@@ -39,6 +39,18 @@ export const createAddress = (address) => api("/api/addresses", { method: "POST"
 
 export const fetchMyOrders = async () => ((await api("/api/orders")) ?? []).map(toOrder);
 export const fetchMyOrder = async (id) => toOrder(await api(`/api/orders/${id}`));
-export const placeOrder = async (addressId, paymentMethod) =>
-  toOrder(await api("/api/orders", { method: "POST", body: { address_id: addressId, payment_method: paymentMethod } }));
+// delivery: { option, from?, to? }; cash_on_delivery needs from / to (YYYY-MM-DD).
+export const placeOrder = async (addressId, paymentMethod, delivery = { option: "standard" }) =>
+  toOrder(
+    await api("/api/orders", {
+      method: "POST",
+      body: {
+        address_id: addressId,
+        payment_method: paymentMethod,
+        delivery_option: delivery.option,
+        delivery_date_from: delivery.from ?? "",
+        delivery_date_to: delivery.to ?? "",
+      },
+    }),
+  );
 export const cancelMyOrder = (orderId) => api(`/api/orders/${orderId}/cancel`, { method: "POST" });

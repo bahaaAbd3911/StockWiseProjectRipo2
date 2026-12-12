@@ -64,7 +64,7 @@ export function DateRangeFields({ form, set, errors, required = false }) {
 export function ActiveToggle({ form, set }) {
   const { tr } = useLang();
   return (
-    <label className={styles.check}>
+    <label className={`${styles.check} ${styles.full} ${styles.toggleRow}`}>
       <input
         type="checkbox"
         checked={form.isActive}
