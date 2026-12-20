@@ -5,6 +5,7 @@ import {
   btnClass,
   arbEmptyMessageContainerClass,
   darkEmptyMessageContainerClass,
+  compactClass,
 } from "./EmptyMessage.module.css";
 
 // Import Router
@@ -17,14 +18,14 @@ import { AuthContext } from "../../../context/AuthContext";
 // Import Motion
 import { motion } from "motion/react";
 
-function EmptyMessage({ img, title, arbTitle, subTitle, arbSubTitle }) {
+function EmptyMessage({ img, title, arbTitle, subTitle, arbSubTitle, compact = false }) {
   let navigate = useNavigate();
   const { dark, lang } = useContext(AuthContext);
 
   return (
     <>
       <motion.div
-        className={`${EmptyMessageContainerClass} ${lang === "arb" && arbEmptyMessageContainerClass} ${dark && darkEmptyMessageContainerClass}`}
+        className={`${EmptyMessageContainerClass} ${lang === "arb" && arbEmptyMessageContainerClass} ${dark && darkEmptyMessageContainerClass} ${compact ? compactClass : ""}`}
         initial={{ opacity: 0, y: -170 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}

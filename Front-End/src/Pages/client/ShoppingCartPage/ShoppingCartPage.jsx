@@ -32,6 +32,7 @@ function ShoppingCartPage() {
 
       {empty ? (
         <EmptyMessage
+          compact
           img={cartImg}
           title={"Your cart is empty"}
           arbTitle={"سلة التسوق فارغة"}

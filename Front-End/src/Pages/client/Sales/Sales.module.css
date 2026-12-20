@@ -187,13 +187,6 @@
     font-size: 14px;
 }
 
-.offerHead {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 20px;
-}
-
 .chip {
     padding: 8px 14px;
     border: 1px solid var(--color-border);
@@ -208,6 +201,52 @@
     border-color: var(--color-primary);
     background: var(--color-primary);
     color: var(--color-on-primary);
+}
+
+/* One sideways-scrolling row of chips with an arrow at each end (ChipRow). */
+.chipRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.chipScroll {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: 10px;
+    padding: 4px 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.chipScroll::-webkit-scrollbar {
+    display: none;
+}
+
+.chipScroll .chip {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.arrow {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-primary);
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.arrowOff {
+    opacity: 0;
+    cursor: default;
 }
 
 .note {

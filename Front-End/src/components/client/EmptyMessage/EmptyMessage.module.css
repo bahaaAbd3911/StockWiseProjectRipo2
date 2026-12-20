@@ -67,3 +67,83 @@
         text-align: center;
     }
 }
+
+/* Slim version (favorites): picture, text and button in one row. */
+.compactClass {
+    flex-wrap: nowrap;
+    gap: 20px;
+    padding: 12px 24px;
+}
+
+.compactClass .EmptyMessageImageClass {
+    flex-shrink: 0;
+    width: 100px;
+}
+
+.compactClass>div:last-child {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 20px;
+}
+
+.compactClass h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    line-height: 1.2;
+    align-self: end;
+}
+
+.compactClass p {
+    grid-column: 1;
+    margin: 0;
+    font-size: 15px;
+    align-self: start;
+}
+
+.compactClass .btnClass {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: auto;
+    padding: 10px 18px;
+    gap: 10px;
+}
+
+.compactClass.arbEmptyMessageContainerClass>div:last-child {
+    direction: rtl;
+}
+
+@media (max-width: 600px) {
+    .compactClass {
+        gap: 12px;
+        padding: 12px 14px;
+        text-align: start;
+    }
+
+    .compactClass .EmptyMessageImageClass {
+        width: 72px;
+    }
+
+    .compactClass>div:last-child {
+        grid-template-columns: 1fr;
+    }
+
+    .compactClass h1 {
+        font-size: 18px;
+    }
+
+    .compactClass p {
+        font-size: 13px;
+    }
+
+    .compactClass .btnClass {
+        grid-column: 1;
+        grid-row: auto;
+        justify-self: start;
+        margin-top: 8px;
+        padding: 8px 14px;
+    }
+}

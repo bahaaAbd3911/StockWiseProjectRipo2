@@ -1,9 +1,10 @@
 import { useState, useContext } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRightFromBracket,
   faBars,
+  faStore,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 
@@ -75,6 +76,11 @@ function PagesList() {
             <FontAwesomeIcon icon={faXmark} />
           </button>
         </div>
+
+        <Link className={styles.storeLink} to="/client/home" onClick={close}>
+          <FontAwesomeIcon icon={faStore} />
+          <span>{t.backToStore}</span>
+        </Link>
 
         <nav className={styles.navigation}>
           <div className={styles.pagesGroup}>{mainPages.map(renderLink)}</div>

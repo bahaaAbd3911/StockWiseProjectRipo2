@@ -8,6 +8,7 @@ import SearchBar from "../../../components/common/SearchBar/SearchBar";
 import Footer from "../../../components/common/Footer/Footer";
 import Products from "../../../components/client/Products/Products";
 import favoriteImg from "../../../assets/images/Favorites/favoriteLogo.webp";
+import ChipRow from "./ChipRow";
 import styles from "./Sales.module.css";
 
 const discountText = (o, tr) =>
@@ -85,18 +86,26 @@ export default function OffersPage() {
         )}
 
         {offers?.length > 0 && (
-          <div className={styles.offerHead}>
+          <ChipRow label={tr("Choose an offer", "اختر عرضاً")}>
             {offers.map((o) => (
               <button
                 type="button"
                 key={o.id}
                 className={`${styles.chip} ${o.id === selected ? styles.chipOn : ""}`}
-                onClick={() => pick(o.id)}
+                aria-pressed={o.id === selected}
+                onClick={(e) => {
+                  pick(o.id);
+                  e.currentTarget.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest",
+                    inline: "center",
+                  });
+                }}
               >
                 {isAr ? o.nameAr || o.name : o.name} · {discountText(o, tr)}
               </button>
             ))}
-          </div>
+          </ChipRow>
         )}
 
         {offer && (

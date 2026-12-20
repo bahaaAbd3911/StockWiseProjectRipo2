@@ -34,6 +34,7 @@ function FavoritePage() {
         productsProp={items}
         emptyState={
           <EmptyMessage
+            compact
             img={favoriteImg}
             title={"No favorites yet"}
             arbTitle={"لا توجد منتجات مفضلة بعد"}

@@ -30,6 +30,7 @@ export const translations = {
     website: "WEBSITE",
     settings: "Store Settings",
     domains: "Domains",
+    backToStore: "Back to Store",
     logout: "Logout",
   },
   arb: {
@@ -47,6 +48,7 @@ export const translations = {
     website: "إعدادات الموقع",
     settings: "إعدادات المتجر",
     domains: "النطاقات",
+    backToStore: "العودة إلى المتجر",
     logout: "تسجيل الخروج",
   },
 };
