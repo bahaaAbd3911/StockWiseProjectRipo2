@@ -14,8 +14,6 @@ import FormHeader from "../FormHeader";
 import Method from "./Method";
 
 // Import Images
-import visa from "../../../../assets/images/Icon/visa.png";
-import paypal from "../../../../assets/images/Icon/paypal.png";
 import dollar from "../../../../assets/images/Icon/dollar.png";
 
 // Import Hooks
@@ -63,23 +61,7 @@ function PaymentMethod({ setSelectedStage}) {
       arbSubTitle: "ادفع عند استلام طلبك",
       isAvailable: true,
     },
-    {
-      src: visa,
-      title: "Online Payment",
-      arbTitle: "الدفع عبر الإنترنت",
-      subTitle: "Pay Securely With Your Credit Or Debit Card",
-      arbSubTitle:
-        "ادفع بأمان باستخدام بطاقة الائتمان أو بطاقة الخصم الخاصة بك",
-      isAvailable: false,
-    },
-    {
-      src: paypal,
-      title: "PayPal",
-      arbTitle: "باي بال",
-      subTitle: "Pay With Your PayPal Account",
-      arbSubTitle: "ادفع باستخدام حساب PayPal الخاص بك",
-      isAvailable: false,
-    },
+    // Card payments and PayPal go here once a payment provider is connected.
   ];
   return (
     <>
