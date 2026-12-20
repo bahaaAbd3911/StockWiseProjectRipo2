@@ -194,6 +194,10 @@ short:
   icon, the product name and its colors) that can be replaced in
   Admin → Products. Since 2026-12-08 this lives in the shared cloud
   database and image bucket (and their backups), not in git.
+  On 2026-12-09 it grew to **1,500 products, 50 in every category**: each
+  category got 10 more base products sold in up to five editions
+  (Essential, Classic, Plus, Pro, Premium) with their own prices,
+  descriptions and generated pictures.
 
 
 ## Step 14: a store owner role
