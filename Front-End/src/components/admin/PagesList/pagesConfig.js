@@ -9,8 +9,6 @@ import {
   faTicket,
   faTags,
   faBoxesStacked,
-  faWallet,
-  faBell,
   faEnvelope,
 } from "@fortawesome/free-solid-svg-icons";
 

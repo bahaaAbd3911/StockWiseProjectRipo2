@@ -2,7 +2,6 @@ import { useContext } from "react";
 
 import { AuthContext } from "../../../context/AuthContext";
 import { useShop } from "../../../hooks/useShop";
-import Header from "../../../components/client/Header/Header";
 import EmptyMessage from "../../../components/client/EmptyMessage/EmptyMessage";
 import SignInRequired from "../../../components/client/SignInRequired/SignInRequired";
 import CartItemRow from "../../../components/client/Cart/CartItemRow";

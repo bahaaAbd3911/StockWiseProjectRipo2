@@ -3,7 +3,6 @@ import { useContext } from "react";
 import { AuthContext } from "../../../context/AuthContext";
 import { useShop } from "../../../hooks/useShop";
 import { useCatalog } from "../../../hooks/useCatalog";
-import Header from "../../../components/client/Header/Header";
 import Products from "../../../components/client/Products/Products";
 import EmptyMessage from "../../../components/client/EmptyMessage/EmptyMessage";
 import SignInRequired from "../../../components/client/SignInRequired/SignInRequired";

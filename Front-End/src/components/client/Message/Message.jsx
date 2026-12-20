@@ -1,5 +1,5 @@
 // Import Style
-import { MessageContainerClass, reminderClass } from "./Message.module.css";
+import { MessageContainerClass } from "./Message.module.css";
 
 // Import Motion
 import { motion } from "motion/react";
@@ -8,7 +8,7 @@ import { motion } from "motion/react";
 import { useContext } from "react";
 import { AuthContext } from "../../../context/AuthContext";
 
-function Message({ mesgTxt, msgBGColor, reminder, arbMsgTxt }) {
+function Message({ mesgTxt, msgBGColor, arbMsgTxt }) {
   const { lang } = useContext(AuthContext);
 
   return (

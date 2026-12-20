@@ -14,7 +14,7 @@ import UserSettings from "../../common/UserSettings/UserSettings";
 import Form from "./Form";
 
 function SignIn() {
-  const { signIn, isSign, isAdmin, lang } = useContext(AuthContext);
+  const { signIn, isSign, isAdmin } = useContext(AuthContext);
   const navigate = useNavigate();
   const toast = useToast();
   const [fields, setFields] = useState(signInFields);
