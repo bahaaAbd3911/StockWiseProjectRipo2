@@ -50,6 +50,34 @@ func TestOrderEmails(t *testing.T) {
 	}
 }
 
+func TestNewOrderAlert(t *testing.T) {
+	tpl := Templates{Store: "Shop", FrontendURL: "https://shop.example.com/", Currency: "JOD"}
+	building, note, from, until := "12", "Ring twice", "2026-12-24", "2026-12-26"
+	o := models.Order{
+		ID: 42, PaymentMethod: models.PaymentCashOnDelivery, RecipientName: "Sara Ahmad", Phone: "0791234567",
+		TotalAmount: decimal.RequireFromString("99.5"), City: "Amman", Area: "Abdoun", Street: "Main St",
+		BuildingNumber: &building, AdditionalInstructions: &note, DeliveryDateFrom: &from, DeliveryDateTo: &until,
+		Items:   []models.OrderItem{{ProductName: "Laptop", Quantity: 1, Subtotal: decimal.RequireFromString("60")}},
+		Bundles: []models.OrderBundle{{BundleName: "Coffee Kit", Quantity: 1, Subtotal: decimal.RequireFromString("39.5")}},
+	}
+	m := tpl.NewOrderAlert(Recipient{Email: "owner@example.com", FirstName: "Omar"}, o)
+	if m.To != "owner@example.com" {
+		t.Fatalf("sent to %q", m.To)
+	}
+	for _, want := range []string{"New order #42", "طلب جديد رقم 42", "Hello Omar", "Sara Ahmad", "0791234567", "Laptop", "Coffee Kit",
+		"99.50 JOD", "cash on delivery", "Main St", "building 12", "Ring twice", "2026-12-24", "2026-12-26", "https://shop.example.com/admin/orders"} {
+		if !strings.Contains(m.Subject+m.Text, want) {
+			t.Errorf("alert should contain %q:\n%s\n%s", want, m.Subject, m.Text)
+		}
+	}
+
+	// Optional details that are missing leave no empty lines or labels behind.
+	o.BuildingNumber, o.AdditionalInstructions, o.DeliveryDateFrom, o.DeliveryDateTo = nil, nil, nil, nil
+	if m = tpl.NewOrderAlert(Recipient{}, o); strings.Contains(m.Text, "building") || strings.Contains(m.Text, "Instructions") || strings.Contains(m.Text, "Delivery days") {
+		t.Errorf("missing details should be left out:\n%s", m.Text)
+	}
+}
+
 func TestAddQuery(t *testing.T) {
 	got, err := AddQuery("https://shop.example.com/verify-email?lang=ar", "token", "a+b/c")
 	if err != nil || got != "https://shop.example.com/verify-email?lang=ar&token=a%2Bb%2Fc" {

@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"log/slog"
 	"strings"
 	"time"
 
@@ -15,7 +16,8 @@ import (
 
 // OrderService places orders and moves them through their life cycle. The
 // customer gets an email when the order is received and on every status
-// change (queued in email_outbox, so a mail problem never fails an order).
+// change, and the store owner gets one for every new order (all queued in
+// email_outbox, so a mail problem never fails an order).
 type OrderService struct {
 	orders *repository.OrderRepository
 	users  *repository.UserRepository
@@ -75,7 +77,26 @@ func (s *OrderService) Checkout(ctx context.Context, userID int64, req models.Cr
 	if to, ok := s.recipient(ctx, userID); ok {
 		s.outbox.EnqueueOrLog(ctx, notify.KindOrderPlaced, s.tpl.For(ctx).OrderPlaced(to, order))
 	}
+	s.alertOwners(ctx, order)
 	return order, nil
+}
+
+// alertOwners emails every active store owner about a new order. The order is
+// already placed, so a problem here is only logged.
+func (s *OrderService) alertOwners(ctx context.Context, order models.Order) {
+	if s.users == nil {
+		return
+	}
+	owners, err := s.users.ActiveOwners(context.WithoutCancel(ctx))
+	if err != nil {
+		slog.Error("could not look up store owners for the new order alert", "order_id", order.ID, "error", err)
+		return
+	}
+	tpl := s.tpl.For(ctx)
+	for _, o := range owners {
+		to := notify.Recipient{Email: o.Email, FirstName: o.FirstName}
+		s.outbox.EnqueueOrLog(ctx, notify.KindNewOrder, tpl.NewOrderAlert(to, order))
+	}
 }
 
 func (s *OrderService) ListMine(ctx context.Context, userID int64) ([]models.Order, error) {

@@ -117,6 +117,28 @@ func (r *UserRepository) Deactivate(ctx context.Context, id int64) error {
 	return expectOneRow(res, err, "account not found or already deactivated")
 }
 
+// Contact is where one person's emails go.
+type Contact struct{ Email, FirstName string }
+
+// ActiveOwners lists the current store's active owners (super admins).
+func (r *UserRepository) ActiveOwners(ctx context.Context) ([]Contact, error) {
+	rows, err := r.db.QueryContext(ctx,
+		`SELECT email, first_name FROM users WHERE role = 'super_admin' AND is_active ORDER BY id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Contact
+	for rows.Next() {
+		var c Contact
+		if err := rows.Scan(&c.Email, &c.FirstName); err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, rows.Err()
+}
+
 // AuthInfo is used by the authentication middleware on every protected request.
 // It returns sql.ErrNoRows unchanged when the user does not exist.
 func (r *UserRepository) AuthInfo(ctx context.Context, id int64) (auth.AccountInfo, error) {

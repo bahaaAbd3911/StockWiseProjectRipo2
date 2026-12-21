@@ -8,6 +8,7 @@
 | Reset your password | forgot password | directly, right after the response |
 | Store invitation | a platform admin creates a store or re-invites | directly |
 | Order #N received | checkout | queue |
+| New order #N (total) | checkout; goes to every active store owner (`super_admin`) with the items, customer, phone and address | queue |
 | Order #N: confirmed / processing / shipped / delivered / cancelled | every status change, customer cancel | queue |
 | Payment received | admin records a payment | queue |
 | Account balance updated | admin records an adjustment | queue |
@@ -28,10 +29,11 @@ Every email is in English then Arabic, and is **branded per store**:
 | `/verify-email?token=...` | the confirm-email page |
 | `/reset-password?token=...` | the new-password page (also used by store invitations) |
 | `/orders/{id}` | profile → My Orders |
+| `/admin/orders` | admin → Orders (new order alerts) |
 | `/account/debt` | profile → My Balance |
 | `/products/{id}` | the product page |
 
-The last three are short, stable addresses that the React app forwards to
+The customer links (orders, debt, products) are short, stable addresses that the React app forwards to
 the right screen (`Pages/account/EmailLinks.jsx`). Emails already sent keep
 working even if the app's internal routes change later.
 

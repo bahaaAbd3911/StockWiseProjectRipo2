@@ -156,6 +156,49 @@ func TestOrderNotifications(t *testing.T) {
 	}
 }
 
+// Every active store owner (super admin) hears about a new order; admins,
+// deactivated owners and the customer do not.
+func TestNewOrderAlertsOwners(t *testing.T) {
+	requireServer(t)
+	owner := makeAdmin(t, "alert-owner@example.com")
+	makeAdmin(t, "alert-owner2@example.com")
+	makeAdmin(t, "alert-gone@example.com")
+	makeAdmin(t, "alert-staff@example.com")
+	if _, err := testDB.Exec(`UPDATE users SET is_active = FALSE WHERE email = 'alert-gone@example.com'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := testDB.Exec(`UPDATE users SET role = 'admin' WHERE email = 'alert-staff@example.com'`); err != nil {
+		t.Fatal(err)
+	}
+	product := newProduct(t, owner, "Alert Lamp", 5)
+	register(t, "alert-buyer@example.com")
+	buyer := login(t, "alert-buyer@example.com", "password123")
+	addAddress(t, buyer)
+	must(t, 200, "POST", "/api/cart/items", buyer, J{"product_id": n(product), "quantity": 2})
+	order := id(must(t, 201, "POST", "/api/orders", buyer, nil))
+
+	subject := "New order #" + order + " "
+	alert := waitForEmails(t, "alert-owner@example.com", subject, 1)[0]
+	waitForEmails(t, "alert-owner2@example.com", subject, 1)
+	for _, want := range []string{"Alert Lamp", "40.00 JOD", "Buyer", "0791234567", "http://localhost:5173/admin/orders"} {
+		if !strings.Contains(alert.Text, want) {
+			t.Errorf("alert should mention %q:\n%s", want, alert.Text)
+		}
+	}
+	// All alerts are queued before checkout answers, so the table is complete.
+	for _, addr := range []string{"alert-gone@example.com", "alert-staff@example.com", "alert-buyer@example.com"} {
+		var got int
+		if err := testDB.QueryRow(`SELECT COUNT(*) FROM email_outbox WHERE kind = 'new_order' AND to_address = $1`, addr).Scan(&got); err != nil {
+			t.Fatal(err)
+		}
+		if got != 0 {
+			t.Errorf("%s should get no alert, got %d", addr, got)
+		}
+	}
+	// The customer's own confirmation is unchanged.
+	waitForEmails(t, "alert-buyer@example.com", "Order #"+order+" received", 1)
+}
+
 // ---------- delivery retries ----------
 
 func TestEmailDeliveryIsRetried(t *testing.T) {

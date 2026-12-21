@@ -1,4 +1,5 @@
-// Package notify writes and delivers the emails customers receive.
+// Package notify writes and delivers the shop's emails: to customers, and new
+// order alerts to the store owner.
 //
 //   - templates.go: the text of every email (English, then Arabic)
 //   - outbox.go:    the email queue (email_outbox table) and the worker that
@@ -35,6 +36,7 @@ type Templates struct {
 const (
 	KindOrderPlaced    = "order_placed"
 	KindOrderStatus    = "order_status"
+	KindNewOrder       = "new_order" // to the store owner
 	KindDebtPayment    = "debt_payment"
 	KindDebtAdjustment = "debt_adjustment"
 	KindDebtReminder   = "debt_reminder"
@@ -194,6 +196,65 @@ Follow your order: %s`, o.ID, lines, chargesEn, t.money(o.TotalAmount), payEn, o
 التوصيل إلى: %s، %s، %s
 
 تابع طلبك: %s`, o.ID, lines, chargesAr, t.money(o.TotalAmount), payAr, o.Street, o.Area, o.City, link))
+}
+
+// NewOrderAlert tells the store owner about an order that was just placed,
+// with what is needed to prepare and deliver it.
+func (t Templates) NewOrderAlert(to Recipient, o models.Order) mail.Message {
+	chargesEn, chargesAr := t.charges(o)
+	payEn, payAr := "Payment: cash on delivery", "الدفع: نقداً عند الاستلام"
+	if o.PaymentMethod == models.PaymentPayLater {
+		payEn, payAr = "Payment: pay later (added to the customer's balance)", "الدفع: لاحقاً (أضيف المبلغ إلى رصيد العميل)"
+	}
+
+	addrEn := fmt.Sprintf("%s, %s, %s", o.Street, o.Area, o.City)
+	addrAr := fmt.Sprintf("%s، %s، %s", o.Street, o.Area, o.City)
+	if v := o.BuildingNumber; v != nil && *v != "" {
+		addrEn += ", building " + *v
+		addrAr += "، مبنى " + *v
+	}
+	if v := o.ApartmentNumber; v != nil && *v != "" {
+		addrEn += ", apartment " + *v
+		addrAr += "، شقة " + *v
+	}
+	extraEn, extraAr := "", ""
+	if o.DeliveryDateFrom != nil && o.DeliveryDateTo != nil {
+		extraEn += fmt.Sprintf("\nDelivery days: %s to %s", *o.DeliveryDateFrom, *o.DeliveryDateTo)
+		extraAr += fmt.Sprintf("\nأيام التوصيل: من %s إلى %s", *o.DeliveryDateFrom, *o.DeliveryDateTo)
+	}
+	if v := o.AdditionalInstructions; v != nil && *v != "" {
+		extraEn += "\nInstructions: " + *v
+		extraAr += "\nتعليمات: " + *v
+	}
+
+	lines, total, link := t.orderLines(o), t.money(o.TotalAmount), t.link("/admin/orders")
+	return t.compose(to, fmt.Sprintf("New order #%d (%s)", o.ID, total), fmt.Sprintf("طلب جديد رقم %d", o.ID),
+		fmt.Sprintf(`You have a new order: #%d.
+
+%s
+
+%s
+Total: %s
+%s
+
+Customer: %s
+Phone: %s
+Address: %s%s
+
+Confirm it here: %s`, o.ID, lines, chargesEn, total, payEn, o.RecipientName, o.Phone, addrEn, extraEn, link),
+		fmt.Sprintf(`لديك طلب جديد رقم %d.
+
+%s
+
+%s
+المجموع: %s
+%s
+
+العميل: %s
+الهاتف: %s
+العنوان: %s%s
+
+لتأكيد الطلب: %s`, o.ID, lines, chargesAr, total, payAr, o.RecipientName, o.Phone, addrAr, extraAr, link))
 }
 
 var statusText = map[string][2]string{

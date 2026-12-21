@@ -27,6 +27,7 @@ const STUCK_MINUTES = 15;
 
 const KINDS = {
   order_placed: ["Order received", "استلام طلب"],
+  new_order: ["New order alert", "تنبيه طلب جديد"],
   order_status: ["Order status", "حالة الطلب"],
   debt_payment: ["Payment received", "دفعة مستلمة"],
   debt_adjustment: ["Balance corrected", "تصحيح رصيد"],
