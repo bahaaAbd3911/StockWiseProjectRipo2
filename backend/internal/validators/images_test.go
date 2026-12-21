@@ -21,9 +21,9 @@ func TestValidateCategoryIcon(t *testing.T) {
 		}
 	}
 	bad := []string{
-		"javascript://alert(1)",                    // a URL, but not http(s)
+		"javascript://alert(1)",                      // a URL, but not http(s)
 		"https://x.com/" + strings.Repeat("a", 2048), // too long
-		strings.Repeat("fa-x ", 30),                // a class list over 100 characters
+		strings.Repeat("fa-x ", 30),                  // a class list over 100 characters
 	}
 	for _, icon := range bad {
 		in := models.CategoryInput{Name: "Phones", Icon: icon}

@@ -86,22 +86,22 @@ type Order struct {
 	TotalAmount            decimal.Decimal `json:"total_amount"`    // subtotal - discount + shipping: what the customer pays
 	// AdminNote: the store's private note. Only the admin endpoints fill it
 	// (nil, and so left out of the JSON, for customers).
-	AdminNote          *string        `json:"admin_note,omitempty"`
-	AdminNoteUpdatedAt *time.Time     `json:"admin_note_updated_at,omitempty"`
+	AdminNote          *string    `json:"admin_note,omitempty"`
+	AdminNoteUpdatedAt *time.Time `json:"admin_note_updated_at,omitempty"`
 	// DeliveryOption: standard or cash_on_delivery. Cash on delivery orders
 	// carry the range of days the customer wants it delivered (YYYY-MM-DD,
 	// both included); standard orders have no dates.
-	DeliveryOption     string         `json:"delivery_option"`
-	DeliveryDateFrom   *string        `json:"delivery_date_from"`
-	DeliveryDateTo     *string        `json:"delivery_date_to"`
-	Status             string         `json:"status"`
-	PaymentMethod      string         `json:"payment_method"`
-	PaymentStatus      string         `json:"payment_status"`
-	Items              []OrderItem    `json:"items"`
-	Bundles            []OrderBundle  `json:"bundles"`
-	Customer           *OrderCustomer `json:"customer,omitempty"` // admin views only
-	CreatedAt          time.Time      `json:"created_at"`
-	UpdatedAt          time.Time      `json:"updated_at"`
+	DeliveryOption   string         `json:"delivery_option"`
+	DeliveryDateFrom *string        `json:"delivery_date_from"`
+	DeliveryDateTo   *string        `json:"delivery_date_to"`
+	Status           string         `json:"status"`
+	PaymentMethod    string         `json:"payment_method"`
+	PaymentStatus    string         `json:"payment_status"`
+	Items            []OrderItem    `json:"items"`
+	Bundles          []OrderBundle  `json:"bundles"`
+	Customer         *OrderCustomer `json:"customer,omitempty"` // admin views only
+	CreatedAt        time.Time      `json:"created_at"`
+	UpdatedAt        time.Time      `json:"updated_at"`
 }
 
 type OrderItem struct {
