@@ -184,12 +184,21 @@ Write-Host "  StockWise is running:" -ForegroundColor Green
 Write-Host "    Shop         $shopUrl"
 Write-Host "    Admin panel  $shopUrl/admin"
 Write-Host ""
-Write-Host "  Emails (confirmation, password reset, orders) are not sent from this"
-if ($useGo) {
-    Write-Host "  computer; they are printed in the 'StockWise API' window."
+# MAIL_DRIVER in backend\.env decides: "smtp" really sends emails; "log" (or no
+# such line) only prints them in the API's log.
+$mailLine = Get-Content (Join-Path $backend '.env') -ErrorAction SilentlyContinue |
+    Where-Object { $_ -match '^\s*MAIL_DRIVER\s*=' } | Select-Object -Last 1
+if ($mailLine -match '=\s*["'']?smtp\b') {
+    Write-Host "  Emails (confirmation, password reset, orders) are REALLY SENT from this" -ForegroundColor Yellow
+    Write-Host "  computer (MAIL_DRIVER=smtp in backend\.env)." -ForegroundColor Yellow
 } else {
-    Write-Host "  computer; they are printed in the API log. To see them, run in the"
-    Write-Host "  backend folder:  docker compose -f docker-compose.dev.yml logs api"
+    Write-Host "  Emails (confirmation, password reset, orders) are not sent from this"
+    if ($useGo) {
+        Write-Host "  computer; they are printed in the 'StockWise API' window."
+    } else {
+        Write-Host "  computer; they are printed in the API log. To see them, run in the"
+        Write-Host "  backend folder:  docker compose -f docker-compose.dev.yml logs api"
+    }
 }
 Write-Host ""
 if (-not $NoBrowser) {
