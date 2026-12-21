@@ -53,7 +53,7 @@ services:
   # "restart api" picks up code changes). Compiled packages are cached in
   # volumes, so restarts after the first take seconds.
   api:
-    image: golang:1.27.4
+    image: golang:1.27.5
     restart: unless-stopped
     working_dir: /src
     command: go run ./cmd/api
