@@ -117,11 +117,9 @@ try {
         $lines = $lines | ForEach-Object {
             if ($_ -match '^JWT_SECRET=') { "JWT_SECRET=$(New-Secret 48)" }
             elseif ($_ -match '^DATABASE_URL=') { "DATABASE_URL=postgres://postgres:$dbPassword@localhost:5433/ecommerce?sslmode=disable" }
+            elseif ($_ -match '^DEV_DB_PASSWORD=') { "DEV_DB_PASSWORD=$dbPassword" }
             else { $_ }
         }
-        $lines += ''
-        $lines += '# Password of the development database in Docker (docker-compose.dev.yml).'
-        $lines += "DEV_DB_PASSWORD=$dbPassword"
         Set-Content -Path $envFile -Value $lines -Encoding ASCII
         Say "created with new random passwords"
     }
