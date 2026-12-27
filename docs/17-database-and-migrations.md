@@ -40,6 +40,8 @@ server) gets exactly the same structure in the same order.
 | 000010 | orders.shipping_amount (0 for existing orders); the total check becomes total = subtotal − discount + shipping | shipping fees |
 | 000011 | orders.admin_note (private note, at most 2000 characters) and admin_note_updated_at | order notes for the store's team |
 | 000012 | users.role may only be customer, admin or super_admin; each store's oldest active admin becomes super_admin | the store owner role |
+| 000013 | categories.icon may also hold a picture's address | category pictures uploaded by the store |
+| 000014 | orders.delivery_option, delivery_date_from, delivery_date_to, with checks | cash on delivery on days the customer chooses |
 
 ## 17.3 How the code respects the schema
 

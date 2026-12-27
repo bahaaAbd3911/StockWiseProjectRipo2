@@ -23,7 +23,7 @@
 
 | File | Contents |
 |---|---|
-| `client.js` | `download(path)` saves a file the API generates (CSV exports) with the login token; `api(path, options)`: calls `/api` on the **same address**, adds the token, turns error bodies into an `ApiError` (`status`, `message`, `fields`, `retryAfter`), logs out on 401; `fetchAll` (every page of a long list); `upload` (FormData) |
+| `client.js` | `download(path)` saves a file the API generates (CSV exports) with the login token; `api(path, options)`: calls `/api` on the **same address**, adds the token, turns error bodies into an `ApiError` (`status`, `message`, `fields`, `retryAfter`), logs out on 401; `fetchAll` (every page of a long list, five requests at a time); `upload` (FormData) |
 | `mappers.js` | converts backend objects (snake_case) into the shapes the components use, and back |
 | `auth.js`, `catalog.js`, `shop.js`, `admin.js`, `domains.js`, `platform.js`, `sales.js` | one function per endpoint, grouped by area |
 
@@ -48,7 +48,7 @@ server and **keeps the host name** (`changeOrigin: false`), so
 |---|---|
 | `AuthProvider` | the session (user, token, sign in/out), language, theme, toast messages, profile tabs, checkout form |
 | `StoreProvider` | this store's settings: name, logo, colors (applied as CSS variables), page content |
-| `CatalogProvider` | products and categories; `reload()` after admin changes or orders |
+| `CatalogProvider` | products and categories; `reload()` after admin changes or orders. On the first load, `products` already holds the newest 100 while `status` is still `loading` |
 | `ShopProvider` | the signed-in customer's cart (`cart` = product lines; `cartInfo` = bundle lines, coupon, subtotal, discount, shipping, total), favorites and orders, plus every cart action; `setShippingCity(city)` makes every later cart refresh estimate shipping for that city (the checkout calls it when the customer picks a city) |
 
 All cart actions go through `ShopProvider`:
@@ -88,7 +88,17 @@ They share some pieces:
 
 **Home page, top to bottom:**
 
-1. **Featured products slider**
+1. **Menu row** (`components/client/ShopMenu`), under the top bar:
+   - **Categories**: a dropdown with every active category. A click opens
+     the products page filtered to it.
+   - **Recommendations**: a dropdown with up to six products for this
+     shopper (see below).
+   - **Offers** and **Bundles**: links to those pages.
+   - The light/dark and language switches at the far end: right in English,
+     left in Arabic.
+2. **Video banner** (`components/client/VideoHero`), with *View All
+   Products* and *Shop Best Sellers*.
+3. **Featured products slider**
    (`components/client/FeaturedProducts`). Each slide is one product: its
    badges (Featured, -X%, New), name, description, price with the old price
    crossed out, and View product / Add to cart. You move through it with
@@ -96,9 +106,22 @@ They share some pieces:
    or with the dots. It does not move by itself. The order comes from the
    backend (`sort=featured`, see [08](08-catalog-and-uploads.md)). With no
    products yet, nothing is shown there.
-2. Featured categories.
-3. Top rated products.
-4. Latest products.
+4. Featured categories.
+5. Top rated products.
+6. Latest products.
+
+**How recommendations are chosen** (`utils/recommendations.js`, worked out
+in the browser from data the shop already has):
+
+- Every category earns points: 3 for each order that contains it, plus 1
+  for each extra unit (at most 2); 2 for each favorite; 1 for each product
+  in the cart. Cancelled orders don't count.
+- Products are ranked by their category's share of the points. The rating
+  and a current discount decide between similar products.
+- Sold-out products, favorites and products in the cart are left out.
+  Products bought before come after new ones.
+- Signed-out visitors and customers without any history see the best rated
+  products instead, and the dropdown says so.
 
 Each section's **View All** (`components/client/ComponentHeader`, prop `to`)
 clears old search filters and opens the products page: all products,
@@ -113,10 +136,12 @@ picked under Latest products, if any). The products page sorts by that
   magnifying glass (bordered, highlighted in the store color on focus)
   followed by the light/dark and Arabic/English switches; the buttons at
   the top right.
+- **On the home page** the switches, Offers and Bundles are in the menu row
+  instead (prop `withShopMenu`), so they are not shown twice.
 - **Labels:** each button has a text label next to its icon: Offers,
   Bundles, Favorites, Cart, Admin (admins only), Sign in or Profile.
 - **Arabic:** the row mirrors.
-- **Under 900 px wide:** logo, switches and buttons share the first row,
+- **Under 1024 px wide:** logo, switches and buttons share the first row,
   the search box takes its own row, and the labels hide.
 - **The settings bar** (`components/common/UserSettings`: sign in /
   account menu and the same two switches) is no longer shown on pages with
@@ -125,7 +150,9 @@ picked under Latest products, if any). The products page sorts by that
   `UserSettings/DisplayToggles.jsx` for the switches. Signing out from the
   shop: Profile → Log Out.
 
-**Loading screen** (`/`, `Pages/LoadingPage`): logo, loading bar, and the
+**Loading screen** (`/`, `Pages/LoadingPage`). It opens the shop as soon as
+the first products have arrived: after 0.6 s at the earliest and 4 s at the
+latest. It shows: logo, loading bar, and the
 store's feature tiles (free shipping, payment, returns, support). The tiles
 come from Store Settings → Content, or the defaults in `data/storeContent.js`.
 They moved here from the home page, and always use the light colors, like
@@ -142,6 +169,21 @@ when someone opens them. Shoppers no longer download them:
 | admin panel | inside the main file | its own files, loaded on `/admin` |
 | platform console | inside the main file | its own file, loaded on `admin.*` |
 
+**Opening the shop.** Measured on 2026-12-27 with the 1,500-product
+catalog in the cloud database and a production build, from opening `/` until
+products are on screen:
+
+| | Before | After |
+|---|---|---|
+| time | about 5.4 s | about 1.3 s |
+
+- The loading screen used to wait 4 s every time. Now it waits for data.
+- The catalog's 15 pages were requested one after another. Now five are
+  requested at a time.
+- The home page opens on the first page (the newest products). The rest of
+  the catalog arrives in the background; the products page and *Top rated*
+  wait for all of it.
+
 ## 16.7 Language, theme and direction
 
 - `useLang()` gives `tr("English", "عربي")` and `isAr`. Every text is
@@ -154,6 +196,7 @@ when someone opens them. Shoppers no longer download them:
 
 ```
 cd Front-End
+npm test         # unit tests (the recommendation rules)
 npm run lint     # ESLint, including React hook rules
 npm run build    # production build into dist/
 ```

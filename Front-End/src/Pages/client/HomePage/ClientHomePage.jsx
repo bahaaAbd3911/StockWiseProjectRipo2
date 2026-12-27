@@ -1,5 +1,5 @@
 // Import Component
-import CategoryBar from "../../../components/client/CategoryBar/CategoryBar";
+import ShopMenu from "../../../components/client/ShopMenu/ShopMenu";
 import VideoHero from "../../../components/client/VideoHero/VideoHero";
 import FeaturedProducts from "../../../components/client/FeaturedProducts/FeaturedProducts";
 import FeaturedCategories from "../../../components/client/featuredCategories/FeaturedCategories";
@@ -12,9 +12,9 @@ function ClientHomePage() {
   return (
     <>
       <div>
-        <SearchBar value={0} />
-        {/* Every category; a click opens the products page filtered to it. */}
-        <CategoryBar />
+        <SearchBar withShopMenu />
+        {/* Categories, Recommendations, Offers, Bundles, light/dark and language. */}
+        <ShopMenu />
         {/* Video banner with a headline and shop buttons. */}
         <VideoHero />
         {/* Featured products slider (nothing while the store has no products). */}

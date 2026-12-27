@@ -139,7 +139,7 @@
     height: 20px;
     background-color: var(--mainButtonColor);
     border-radius: 15px;
-    animation: loading 4s forwards linear;
+    animation: loading 2.5s forwards ease-out;
 }
 
 /* The store's feature tiles (Features component) under the loading bar. */

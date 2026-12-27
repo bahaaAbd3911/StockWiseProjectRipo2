@@ -209,3 +209,14 @@ short:
   shop (products, orders, sales, debts, customers). Migration 000012 made
   each store's oldest active admin its super admin and lets the database
   accept only the three roles. See [14.2](14-admin-features.md).
+
+
+## Step 15: a menu row, recommendations and faster opening
+
+- **The home page's category strip became a menu row**: Categories and
+  Recommendations dropdowns, Offers, Bundles, and the light/dark and language
+  switches. The strip's own "All Products" button was removed, because the
+  video banner already has one.
+- **Recommendations** come from the customer's orders, favorites and cart.
+- **The shop opens in about 1.3 s instead of 5.4 s.** See
+  [16-frontend.md](16-frontend.md) §16.5 and §16.6.

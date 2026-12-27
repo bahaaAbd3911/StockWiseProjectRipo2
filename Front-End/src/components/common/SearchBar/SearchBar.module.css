@@ -4,7 +4,7 @@
    whenever the buttons fit. */
 .SearchBarContainerClass {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
     align-items: center;
     gap: 24px;
     padding: 16px 24px;
@@ -17,14 +17,18 @@
 }
 
 .searchGroupClass {
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
+/* The box shrinks when the buttons need the room. */
 .inputContainerClass {
     position: relative;
-    width: clamp(220px, 34vw, 560px);
+    flex: 0 1 auto;
+    min-width: 200px;
+    width: clamp(296px, calc(34vw + 76px), 636px);
 }
 
 /* The magnifying glass inside the box. */
@@ -238,7 +242,7 @@
     }
 
     .inputContainerClass {
-        width: clamp(220px, 30vw, 480px);
+        width: clamp(296px, calc(30vw + 76px), 556px);
     }
 }
 

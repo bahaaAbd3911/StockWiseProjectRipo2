@@ -11,6 +11,7 @@ $env:INTEGRATION_DATABASE_URL = "postgres://USER:PASS@localhost:5432/postgres?ss
 go test ./tests -v                               # end-to-end tests
 
 cd ..\Front-End
+npm test                                         # the recommendation rules
 npm run lint
 npm run build
 ```

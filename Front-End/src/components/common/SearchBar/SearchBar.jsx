@@ -34,7 +34,9 @@ import { motion } from "motion/react";
 
 // Import Images
 
-function SearchBar() {
+// withShopMenu: set on the home page, whose menu row (ShopMenu) under this bar
+// already has the switches, Offers and Bundles.
+function SearchBar({ withShopMenu = false }) {
   const {
     dark,
     lang,
@@ -80,10 +82,12 @@ function SearchBar() {
         </div>
         <div className={searchAndIconsContainerClass}>
           <div className={searchGroupClass}>
-            <DisplayToggles
-              showTheme={false}
-              className={`${togglesClass} ${langToggleClass}`}
-            />
+            {!withShopMenu && (
+              <DisplayToggles
+                showTheme={false}
+                className={`${togglesClass} ${langToggleClass}`}
+              />
+            )}
             <div className={inputContainerClass}>
               <i
                 className="fa-solid fa-magnifying-glass"
@@ -109,42 +113,48 @@ function SearchBar() {
                 }}
               />
             </div>
-            <DisplayToggles
-              showLanguage={false}
-              className={`${togglesClass} ${themeToggleClass}`}
-            />
+            {!withShopMenu && (
+              <DisplayToggles
+                showLanguage={false}
+                className={`${togglesClass} ${themeToggleClass}`}
+              />
+            )}
           </div>
           <div
             className={`${cartAndFavoriteContainerClass}  ${dark ? cartAndFavoriteContainerDarkClass : ""}`}
           >
-            <div
-              className={heartLoveClass}
-              role="button"
-              title={lang === "arb" ? "العروض" : "Offers"}
-              aria-label={lang === "arb" ? "العروض" : "Offers"}
-              onClick={() => navigate("/client/offers")}
-            >
-              <small className={navLabelClass}>
-                {lang === "arb" ? "العروض" : "Offers"}
-              </small>
-              <span className={iconWrapClass}>
-                <i className="fa-solid fa-tags"></i>
-              </span>
-            </div>
-            <div
-              className={heartLoveClass}
-              role="button"
-              title={lang === "arb" ? "الباقات" : "Bundles"}
-              aria-label={lang === "arb" ? "الباقات" : "Bundles"}
-              onClick={() => navigate("/client/bundles")}
-            >
-              <small className={navLabelClass}>
-                {lang === "arb" ? "الباقات" : "Bundles"}
-              </small>
-              <span className={iconWrapClass}>
-                <i className="fa-solid fa-boxes-stacked"></i>
-              </span>
-            </div>
+            {!withShopMenu && (
+              <>
+                <div
+                  className={heartLoveClass}
+                  role="button"
+                  title={lang === "arb" ? "العروض" : "Offers"}
+                  aria-label={lang === "arb" ? "العروض" : "Offers"}
+                  onClick={() => navigate("/client/offers")}
+                >
+                  <small className={navLabelClass}>
+                    {lang === "arb" ? "العروض" : "Offers"}
+                  </small>
+                  <span className={iconWrapClass}>
+                    <i className="fa-solid fa-tags"></i>
+                  </span>
+                </div>
+                <div
+                  className={heartLoveClass}
+                  role="button"
+                  title={lang === "arb" ? "الباقات" : "Bundles"}
+                  aria-label={lang === "arb" ? "الباقات" : "Bundles"}
+                  onClick={() => navigate("/client/bundles")}
+                >
+                  <small className={navLabelClass}>
+                    {lang === "arb" ? "الباقات" : "Bundles"}
+                  </small>
+                  <span className={iconWrapClass}>
+                    <i className="fa-solid fa-boxes-stacked"></i>
+                  </span>
+                </div>
+              </>
+            )}
             <div
               className={heartLoveClass}
               role="button"

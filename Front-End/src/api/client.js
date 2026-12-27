@@ -166,17 +166,31 @@ export async function download(path, fallbackName = "download") {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// How many pages of a long list are requested at the same time (browsers open
+// at most 6 connections per site; this leaves one free for other requests).
+const PARALLEL_PAGES = 5;
+
 // Lists come back one page at a time: {items, total, limit, offset}. This reads
 // every page, for screens that work on the whole list (catalog, admin tables).
-export async function fetchAll(path, pageSize = 100) {
+// The first page tells the total; the rest are then fetched several at a time.
+// onFirstPage(items) is called as soon as the first page is here.
+export async function fetchAll(path, { pageSize = 100, onFirstPage } = {}) {
   const sep = path.includes("?") ? "&" : "?";
-  const items = [];
-  for (let offset = 0; ; offset += pageSize) {
-    const page = await send(`${path}${sep}limit=${pageSize}&offset=${offset}`);
-    items.push(...(page?.items ?? []));
-    if (!page || items.length >= page.total || !page.items?.length)
-      return items;
-  }
+  const readPage = (index) => send(`${path}${sep}limit=${pageSize}&offset=${index * pageSize}`);
+
+  const first = await readPage(0);
+  const pages = [first?.items ?? []];
+  onFirstPage?.(pages[0]);
+  const count = Math.ceil((first?.total ?? 0) / pageSize);
+  let next = 1;
+  const worker = async () => {
+    while (next < count) {
+      const index = next++;
+      pages[index] = (await readPage(index))?.items ?? [];
+    }
+  };
+  await Promise.all(Array.from({ length: PARALLEL_PAGES }, worker));
+  return pages.flat();
 }
 
 // Turns a data URL (what FileReader gives) back into a file for upload.

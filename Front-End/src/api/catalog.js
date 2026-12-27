@@ -3,8 +3,13 @@ import { fromCategory, fromProduct, toCategory, toProduct, toReview } from "./ma
 
 // The whole catalog (the shop filters it in the browser). Admins also get
 // hidden products, so they can edit and re-activate them.
-export const fetchProducts = async (admin = false) =>
-  (await fetchAll(admin ? "/api/admin/products" : "/api/products")).map(toProduct);
+// onFirst(products): called early with the first page (the newest products).
+export const fetchProducts = async (admin = false, onFirst) =>
+  (
+    await fetchAll(admin ? "/api/admin/products" : "/api/products", {
+      onFirstPage: onFirst && ((items) => onFirst(items.map(toProduct))),
+    })
+  ).map(toProduct);
 
 // Admins also get switched-off categories.
 // Featured products for the home page, in the backend's "featured" order:

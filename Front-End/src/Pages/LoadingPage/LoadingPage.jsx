@@ -25,29 +25,38 @@ import top_left_wave from "../../assets/images/Loading/top_left_wave_background.
 import top_right_shopping from "../../assets/images/Loading/top_right_shopping_bag_watermark.webp";
 
 // Import Hooks
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 // Import Theme
+import { useCatalog } from "../../hooks/useCatalog";
 import { StoreContext } from "../../context/StoreContext";
 import Features from "../../components/client/Features/Features";
 import { COLOR_TOKENS } from "../../data/storeSettings";
 
+const MIN_MS = 600;
+const MAX_MS = 4000;
+
 function LoadingPage() {
   let navigate = useNavigate();
   const { storeSettings } = useContext(StoreContext);
+  const { products, status } = useCatalog();
+  const [openedAt] = useState(() => performance.now());
 
   // The loading page always uses the light (morning) colors, whatever the selected mode.
   const lightTheme = Object.fromEntries(
     COLOR_TOKENS.map(({ key, css }) => [css, storeSettings.colors.light[key]]),
   );
 
-  // Off to the shop when the loading bar is full (4 s). The timer is set once
-  // and cleared if the page closes first.
+  // Off to the shop as soon as the first products are here (or failed to
+  // load: the shop shows the error). Never before MIN_MS, so the page does not just
+  // flash by, and never later than MAX_MS.
+  const loaded = products.length > 0 || status !== "loading";
   useEffect(() => {
-    const timer = setTimeout(() => navigate("/client/home"), 4000);
+    const elapsed = performance.now() - openedAt;
+    const timer = setTimeout(() => navigate("/client/home", { replace: true }), Math.max(0, (loaded ? MIN_MS : MAX_MS) - elapsed));
     return () => clearTimeout(timer);
-  }, [navigate]);
+  }, [navigate, loaded, openedAt]);
   return (
     <>
       <div className={LoadingPageContainerClass} style={lightTheme}>

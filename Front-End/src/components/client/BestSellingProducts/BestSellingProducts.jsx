@@ -7,14 +7,15 @@ import Products from "../Products/Products";
 
 // Highest-rated products in stock (ratings come from customer reviews).
 function BestSellingProducts() {
-  const { products } = useCatalog();
+  const { products, status } = useCatalog();
 
   const topRated = products
     .filter((p) => !p.outOfStock)
     .sort((a, b) => b.rating - a.rating)
     .slice(0, 4);
 
-  if (topRated.length === 0) return null;
+  // The best rated ones are only known once the whole catalog is here.
+  if (status === "loading" || topRated.length === 0) return null;
 
   return (
     <motion.div
