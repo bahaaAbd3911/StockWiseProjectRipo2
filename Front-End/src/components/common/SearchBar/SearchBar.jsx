@@ -18,6 +18,7 @@ import {
   themeToggleClass,
   langToggleClass,
   searchGroupClass,
+  phoneOnlyClass,
 } from "./SearchBar.module.css";
 import DisplayToggles from "../UserSettings/DisplayToggles";
 
@@ -36,7 +37,8 @@ import { motion } from "motion/react";
 // Import Images
 
 // withShopMenu: set on the home page, whose menu row (ShopMenu) under this bar
-// already has the switches, Offers and Bundles.
+// already has Offers, Bundles and the switches (on phones the switches are in
+// this bar on every page).
 function SearchBar({ withShopMenu = false }) {
   const {
     dark,
@@ -82,12 +84,10 @@ function SearchBar({ withShopMenu = false }) {
         </div>
         <div className={searchAndIconsContainerClass}>
           <div className={searchGroupClass}>
-            {!withShopMenu && (
-              <DisplayToggles
-                showTheme={false}
-                className={`${togglesClass} ${langToggleClass}`}
-              />
-            )}
+            <DisplayToggles
+              showTheme={false}
+              className={`${togglesClass} ${langToggleClass} ${withShopMenu ? phoneOnlyClass : ""}`}
+            />
             <div className={inputContainerClass}>
               <i
                 className="fa-solid fa-magnifying-glass"
@@ -113,12 +113,10 @@ function SearchBar({ withShopMenu = false }) {
                 }}
               />
             </div>
-            {!withShopMenu && (
-              <DisplayToggles
-                showLanguage={false}
-                className={`${togglesClass} ${themeToggleClass}`}
-              />
-            )}
+            <DisplayToggles
+              showLanguage={false}
+              className={`${togglesClass} ${themeToggleClass} ${withShopMenu ? phoneOnlyClass : ""}`}
+            />
           </div>
           <div
             className={`${cartAndFavoriteContainerClass}  ${dark ? cartAndFavoriteContainerDarkClass : ""}`}

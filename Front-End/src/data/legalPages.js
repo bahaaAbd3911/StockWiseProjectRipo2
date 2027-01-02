@@ -5,7 +5,7 @@
 // They are a starting point, NOT legal advice: have them reviewed for
 // the country the store sells in before relying on them.
 
-export const LEGAL_UPDATED = "2026-11-28";
+export const LEGAL_UPDATED = "2027-01-02";
 
 export const PRIVACY = {
   title: ["Privacy Policy", "سياسة الخصوصية"],
@@ -197,6 +197,20 @@ export const TERMS = {
         [
           "Reviews must be honest and polite. The store may remove reviews that are not.",
           "يجب أن تكون التقييمات صادقة ولائقة، ويحق للمتجر حذف ما يخالف ذلك.",
+        ],
+      ],
+    },
+    {
+      // Required by the CC BY 4.0 licence of the product data and photos.
+      title: ["Product photo credits", "حقوق صور المنتجات"],
+      items: [
+        [
+          "Product data and photos: Amazon.com, from the Amazon Berkeley Objects dataset (amazon-berkeley-objects.s3.amazonaws.com), under the CC BY 4.0 licence (creativecommons.org/licenses/by/4.0). Photos were resized, and names and texts were shortened and translated. Prices and stock are set by the store.",
+          "بيانات المنتجات وصورها: Amazon.com، من مجموعة بيانات Amazon Berkeley Objects (amazon-berkeley-objects.s3.amazonaws.com)، بموجب رخصة CC BY 4.0 (creativecommons.org/licenses/by/4.0). جرى تغيير حجم الصور، واختصار الأسماء والنصوص وترجمتها. الأسعار والكميات يحددها المتجر.",
+        ],
+        [
+          "The dataset was built by Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora (Amazon.com), Jasmine Collins and Jitendra Malik (UC Berkeley). StockWise is not affiliated with Amazon.",
+          "أعدّ المجموعة Matthieu Guillaumin وThomas Dideriksen وKenan Deng وHimanshu Arora (Amazon.com) وJasmine Collins وJitendra Malik (UC Berkeley). متجر StockWise غير تابع لشركة Amazon.",
         ],
       ],
     },

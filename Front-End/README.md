@@ -48,3 +48,4 @@ Open http://localhost:5173.
 - Every text is written in both languages: `tr("English", "عربي")`.
 - Only the files in `api/` talk to the backend. Pages never call it directly.
 - Prices and totals always come from the backend.
+- The demo products and photos come from Amazon.com's Amazon Berkeley Objects dataset (CC BY 4.0). Keep the credit on the Terms page.

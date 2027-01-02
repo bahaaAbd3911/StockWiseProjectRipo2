@@ -159,6 +159,11 @@
     flex-shrink: 0;
 }
 
+/* Home page: its menu row has the switches, except on phones. */
+.togglesClass.phoneOnlyClass {
+    display: none;
+}
+
 /* A little smaller here than in the settings bar (100 x 30 there). */
 .themeToggleClass > div > div {
     width: 64px;
@@ -241,8 +246,8 @@
    > 1366px  logo | switches + search (centered) | buttons with text labels
    <= 1366px the same row, buttons as icons only (the labels do not fit)
    <= 1024px two rows: logo + buttons, then switches + search full width
-   <= 560px  smaller logo and icons, tighter spacing
-   <= 410px  one centered column: logo, buttons, search box, switches */
+   <= 560px  phones, three rows: logo, then language + light/dark + buttons,
+             then the search box */
 
 @media (max-width: 1366px) {
     .navLabelClass {
@@ -289,8 +294,40 @@
 
 @media (max-width: 560px) {
     .SearchBarContainerClass {
-        gap: 10px 12px;
+        display: grid;
+        grid-template-columns: auto auto 1fr;
+        grid-template-areas:
+            "logo logo logo"
+            "lang theme buttons"
+            "search search search";
+        gap: 12px 8px;
         padding: 10px 12px;
+    }
+
+    /* Its children are placed in the grid directly. */
+    .searchGroupClass {
+        display: contents;
+    }
+
+    .logoContainerClass {
+        grid-area: logo;
+        justify-self: center;
+    }
+
+    .langToggleClass {
+        grid-area: lang;
+    }
+
+    .themeToggleClass {
+        grid-area: theme;
+    }
+
+    .inputContainerClass {
+        grid-area: search;
+    }
+
+    .togglesClass.phoneOnlyClass {
+        display: flex;
     }
 
     .logoContainerClass div:first-child {
@@ -306,7 +343,8 @@
     }
 
     .searchAndIconsContainerClass .cartAndFavoriteContainerClass {
-        gap: 20px;
+        grid-area: buttons;
+        gap: clamp(9px, 4vw, 20px);
     }
 
     .cartAndFavoriteContainerClass>div i {
@@ -320,10 +358,6 @@
 
     .profileBtnContainerClass img {
         width: 26px;
-    }
-
-    .searchGroupClass {
-        gap: 8px;
     }
 
     .inputContainerClass > i {
@@ -349,35 +383,26 @@
     }
 }
 
-@media (max-width: 410px) {
+/* The smallest phones: room for the switches and six buttons (store staff). */
+@media (max-width: 380px) {
     .SearchBarContainerClass {
-        flex-direction: column;
-        flex-wrap: nowrap;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-        text-align: center;
-    }
-
-    .logoContainerClass {
-        justify-content: center;
+        column-gap: 6px;
+        padding-inline: 8px;
     }
 
     .searchAndIconsContainerClass .cartAndFavoriteContainerClass {
-        justify-content: center;
-        flex-wrap: wrap;
+        gap: clamp(7px, 2.6vw, 10px);
     }
 
-    /* In a column, 100% would be a height: use the full width instead. */
-    .searchGroupClass {
-        flex-basis: auto;
-        width: 100%;
-        flex-wrap: wrap;
-        justify-content: center;
+    .cartAndFavoriteContainerClass>div i {
+        font-size: 16px;
     }
 
-    .inputContainerClass {
-        order: -1;
-        flex-basis: 100%;
+    .themeToggleClass > div > div {
+        width: 46px;
+    }
+
+    .langToggleClass > div {
+        width: 56px;
     }
 }
