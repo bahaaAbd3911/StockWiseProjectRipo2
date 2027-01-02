@@ -1,7 +1,7 @@
 import { mainFormContainerClass } from "./Sign.module.css";
 
 import { useState, useContext } from "react";
-import { Link, Navigate, useNavigate } from "react-router";
+import { Navigate, useNavigate } from "react-router";
 
 import { AuthContext } from "../../../context/AuthContext";
 import { isStaffRole } from "../../../constants/userRoles";
@@ -61,12 +61,6 @@ function SignIn() {
         validationFunction={SignInValidation}
         onSubmit={submit}
       />
-      <Link
-        to="/reset-password"
-        style={{ marginTop: 12, color: "var(--color-primary)" }}
-      >
-        {/* {lang === "arb" ? "نسيت كلمة المرور؟" : "Forgot your password?"} */}
-      </Link>
     </div>
   );
 }

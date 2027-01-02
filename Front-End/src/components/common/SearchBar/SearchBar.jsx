@@ -28,6 +28,7 @@ import { AuthContext } from "../../../context/AuthContext";
 import { useLocation, useNavigate } from "react-router";
 import { useBrand } from "../../../hooks/useBrand";
 import BrandMark from "../BrandLogo/BrandMark";
+import { pressable } from "../../../utils/pressable";
 
 // Import Motion
 import { motion } from "motion/react";
@@ -68,9 +69,8 @@ function SearchBar({ withShopMenu = false }) {
       >
         <div
           className={logoContainerClass}
-          onClick={() => {
-            navigate("/client/home");
-          }}
+          aria-label={lang === "arb" ? "الصفحة الرئيسية" : "Home"}
+          {...pressable(() => navigate("/client/home"))}
         >
           <div>
             <BrandMark />
@@ -127,10 +127,9 @@ function SearchBar({ withShopMenu = false }) {
               <>
                 <div
                   className={heartLoveClass}
-                  role="button"
                   title={lang === "arb" ? "العروض" : "Offers"}
                   aria-label={lang === "arb" ? "العروض" : "Offers"}
-                  onClick={() => navigate("/client/offers")}
+                  {...pressable(() => navigate("/client/offers"))}
                 >
                   <small className={navLabelClass}>
                     {lang === "arb" ? "العروض" : "Offers"}
@@ -141,10 +140,9 @@ function SearchBar({ withShopMenu = false }) {
                 </div>
                 <div
                   className={heartLoveClass}
-                  role="button"
                   title={lang === "arb" ? "الباقات" : "Bundles"}
                   aria-label={lang === "arb" ? "الباقات" : "Bundles"}
-                  onClick={() => navigate("/client/bundles")}
+                  {...pressable(() => navigate("/client/bundles"))}
                 >
                   <small className={navLabelClass}>
                     {lang === "arb" ? "الباقات" : "Bundles"}
@@ -157,10 +155,9 @@ function SearchBar({ withShopMenu = false }) {
             )}
             <div
               className={heartLoveClass}
-              role="button"
               title={lang === "arb" ? "المفضلة" : "Favorites"}
               aria-label={lang === "arb" ? "المفضلة" : "Favorites"}
-              onClick={() => openTab(3)}
+              {...pressable(() => openTab(3))}
             >
               <small className={navLabelClass}>
                 {lang === "arb" ? "المفضلة" : "Favorites"}
@@ -174,10 +171,9 @@ function SearchBar({ withShopMenu = false }) {
             </div>
             <div
               className={shoppingCartClass}
-              role="button"
               title={lang === "arb" ? "سلة التسوق" : "Cart"}
               aria-label={lang === "arb" ? "سلة التسوق" : "Cart"}
-              onClick={() => openTab(2)}
+              {...pressable(() => openTab(2))}
             >
               <small className={navLabelClass}>
                 {lang === "arb" ? "السلة" : "Cart"}
@@ -192,10 +188,9 @@ function SearchBar({ withShopMenu = false }) {
             {isAdmin && (
               <div
                 className={heartLoveClass}
-                role="button"
                 title={lang === "arb" ? "لوحة التحكم" : "Admin Panel"}
                 aria-label={lang === "arb" ? "لوحة التحكم" : "Admin Panel"}
-                onClick={() => navigate("/admin")}
+                {...pressable(() => navigate("/admin"))}
               >
                 <small className={navLabelClass}>
                   {lang === "arb" ? "لوحة التحكم" : "Admin"}
@@ -207,10 +202,9 @@ function SearchBar({ withShopMenu = false }) {
             )}
             <div
               className={profileBtnContainerClass}
-              role="button"
               title={isSign ? (lang === "arb" ? "الصفحة الشخصية" : "Profile") : lang === "arb" ? "تسجيل الدخول" : "Sign in"}
               aria-label={lang === "arb" ? "الصفحة الشخصية" : "Profile"}
-              onClick={() => (isSign ? openTab(0) : navigate("/signIn"))}
+              {...pressable(() => (isSign ? openTab(0) : navigate("/signIn")))}
             >
               <small className={navLabelClass}>
                 {isSign

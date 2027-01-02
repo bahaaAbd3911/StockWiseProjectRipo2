@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { AuthContext } from "./AuthContext";
 import { useSession } from "../hooks/useSession";
@@ -18,6 +18,11 @@ export const AuthProvider = ({ children }) => {
 
   const [dark, setDark] = useState(readTheme);
   const [lang, setLang] = useState(() => localStorage.getItem("lang") || "eng");
+  // Tells browsers and screen readers which language the page is in.
+  useEffect(() => {
+    document.documentElement.lang = lang === "arb" ? "ar" : "en";
+  }, [lang]);
+
   const [searchFilters, setSearchFilters] = useState(EMPTY_SEARCH_FILTERS);
   const [message, setMessage] = useState({ isShow: false, msgTxt: "", msgBGColor: "" });
   const [userList, setUserList] = useState(PROFILE_TABS);

@@ -229,6 +229,14 @@
     background-color: red;
 }
 
+/* Shown when a button is reached with the keyboard. */
+.logoContainerClass:focus-visible,
+.cartAndFavoriteContainerClass > div:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
+    border-radius: 6px;
+}
+
 /* ---------- Responsive ----------
    > 1366px  logo | switches + search (centered) | buttons with text labels
    <= 1366px the same row, buttons as icons only (the labels do not fit)

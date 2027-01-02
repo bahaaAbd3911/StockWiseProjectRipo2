@@ -12,6 +12,7 @@ import {
 
 import { useContext } from "react";
 import { AuthContext } from "../../../context/AuthContext";
+import { pressable } from "../../../utils/pressable";
 
 // reverseInArabic: flip the switches' halves in Arabic. Needed where the
 // surrounding row is not already right-to-left (the settings bar); the top
@@ -37,20 +38,19 @@ function DisplayToggles({
         <div className={flip}>
           <div
             className={DarkModeButtonClass}
-            role="button"
             aria-label={
               lang === "arb" ? "الوضع الفاتح أو الداكن" : "Light or dark mode"
             }
             title={
               lang === "arb" ? "الوضع الفاتح أو الداكن" : "Light or dark mode"
             }
-            onClick={() => {
+            {...pressable(() => {
               localStorage.setItem(
                 "theme",
                 !JSON.parse(localStorage.getItem("theme")),
               );
               setDark(JSON.parse(localStorage.getItem("theme")));
-            }}
+            })}
           >
             <div className={dark === false ? activeModeClass : ""}>
               <i className="fa-solid fa-sun"></i>
@@ -65,15 +65,15 @@ function DisplayToggles({
         <div className={`${chooseLanguageContainerClass} ${flip}`}>
           <div
             className={`${chooseLanguageClass} ${lang === "arb" ? activeLangClass : ""}`}
-            role="button"
-            onClick={() => chooseLang("arb")}
+            aria-pressed={lang === "arb"}
+            {...pressable(() => chooseLang("arb"))}
           >
             عربي
           </div>
           <div
             className={`${chooseLanguageClass} ${lang === "eng" ? activeLangClass : ""}`}
-            role="button"
-            onClick={() => chooseLang("eng")}
+            aria-pressed={lang === "eng"}
+            {...pressable(() => chooseLang("eng"))}
           >
             Eng
           </div>

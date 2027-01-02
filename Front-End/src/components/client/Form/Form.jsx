@@ -16,7 +16,7 @@ import {
 // Import Hooks
 import { useContext, useState } from "react";
 import { AuthContext } from "../../../context/AuthContext";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 // Import Hooks
 import Icon from "../Icon/Icon";
@@ -99,6 +99,14 @@ function Form({
         <div
           className={`${linksContainerClass} ${dark && darkLinksContainerClass}`}
         >
+          {status === "In" && (
+            // Enter on the link opens it; it must not also submit the form.
+            <div onKeyDown={(e) => e.stopPropagation()}>
+              <Link to="/reset-password" dir="auto" style={{ color: "inherit" }}>
+                {lang === "arb" ? "نسيت كلمة المرور؟" : "Forgot your password?"}
+              </Link>
+            </div>
+          )}
           <div
             onClick={() => {
               status === "In" ? navigate("/signUp") : navigate("/signIn");

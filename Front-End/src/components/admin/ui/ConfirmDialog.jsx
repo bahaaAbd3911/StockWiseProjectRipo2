@@ -2,7 +2,17 @@ import { useLang } from "../../../hooks/useLang";
 import Button from "./Button";
 import Modal from "./Modal";
 
-export default function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCancel }) {
+// Asks before something that cannot be undone. cancelLabel, confirmLabel and
+// icon default to the wording of a delete.
+export default function ConfirmDialog({
+  title,
+  message,
+  confirmLabel,
+  cancelLabel,
+  icon = "fa-solid fa-trash",
+  onConfirm,
+  onCancel,
+}) {
   const { tr } = useLang();
 
   return (
@@ -11,10 +21,10 @@ export default function ConfirmDialog({ title, message, confirmLabel, onConfirm,
       onClose={onCancel}
       footer={
         <>
-          <Button variant="ghost" onClick={onCancel}>
-            {tr("Cancel", "إلغاء")}
+          <Button variant="ghost" autoFocus onClick={onCancel}>
+            {cancelLabel ?? tr("Cancel", "إلغاء")}
           </Button>
-          <Button variant="danger" icon="fa-solid fa-trash" onClick={onConfirm}>
+          <Button variant="danger" icon={icon} onClick={onConfirm}>
             {confirmLabel ?? tr("Delete", "حذف")}
           </Button>
         </>

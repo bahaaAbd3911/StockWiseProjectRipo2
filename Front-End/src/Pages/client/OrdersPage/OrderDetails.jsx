@@ -1,3 +1,6 @@
+import { useState } from "react";
+
+import ConfirmDialog from "../../../components/admin/ui/ConfirmDialog";
 import { useShop } from "../../../hooks/useShop";
 import { useLang } from "../../../hooks/useLang";
 import { PAYMENT_METHODS } from "../../../constants/paymentMethods";
@@ -9,6 +12,7 @@ import styles from "./ClientOrdersPage.module.css";
 export default function OrderDetails({ order }) {
   const { tr, isAr } = useLang();
   const { cancelOrder } = useShop();
+  const [confirming, setConfirming] = useState(false);
 
   return (
     <div className={styles.orderDetailsClass}>
@@ -67,9 +71,23 @@ export default function OrderDetails({ order }) {
       </a>
 
       {order.status === "pending" && (
-        <button type="button" className={styles.cancelOrderBtnClass} onClick={() => cancelOrder(order.id)}>
+        <button type="button" className={styles.cancelOrderBtnClass} onClick={() => setConfirming(true)}>
           <i className="fa-solid fa-ban"></i> {tr("Cancel Order", "إلغاء الطلب")}
         </button>
+      )}
+      {confirming && (
+        <ConfirmDialog
+          title={tr(`Cancel order #${order.id}?`, `إلغاء الطلب رقم ${order.id}؟`)}
+          message={tr("This cannot be undone. You would have to order again.", "لا يمكن التراجع عن ذلك، وستحتاج إلى الطلب من جديد.")}
+          cancelLabel={tr("Keep order", "الاحتفاظ بالطلب")}
+          confirmLabel={tr("Cancel order", "إلغاء الطلب")}
+          icon="fa-solid fa-ban"
+          onCancel={() => setConfirming(false)}
+          onConfirm={() => {
+            setConfirming(false);
+            cancelOrder(order.id);
+          }}
+        />
       )}
     </div>
   );
