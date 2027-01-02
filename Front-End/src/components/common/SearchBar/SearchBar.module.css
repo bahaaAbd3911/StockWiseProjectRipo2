@@ -6,7 +6,7 @@
     display: grid;
     grid-template-columns: 1fr minmax(0, auto) 1fr;
     align-items: center;
-    gap: 24px;
+    gap: 32px;
     padding: 16px 24px;
 }
 
@@ -84,7 +84,7 @@
 
 .searchAndIconsContainerClass .cartAndFavoriteContainerClass {
     display: flex;
-    gap: 15px;
+    gap: 28px;
     color: var(--color-text);
     align-items: center;
 }
@@ -92,7 +92,7 @@
 .cartAndFavoriteContainerClass>div {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     cursor: pointer;
     transition: all 0.3s;
 }
@@ -266,7 +266,7 @@
 
     .searchAndIconsContainerClass .cartAndFavoriteContainerClass {
         order: 2;
-        gap: 18px;
+        gap: 28px;
     }
 
     .searchGroupClass {
@@ -306,7 +306,7 @@
     }
 
     .searchAndIconsContainerClass .cartAndFavoriteContainerClass {
-        gap: 14px;
+        gap: 20px;
     }
 
     .cartAndFavoriteContainerClass>div i {
