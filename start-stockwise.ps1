@@ -109,7 +109,7 @@ if ($useGo) {
         Say "already running"
     } else {
         if (-not (Test-Path (Join-Path $backend '.env'))) {
-            Fail "backend\.env is missing. Copy it from another PC (see docs\20-running-locally.md), then run this again."
+            Fail "backend\.env is missing. Copy it from another PC (see backend\README.md), then run this again."
         }
         Say "starting it with Go in its own window (close that window to stop the API)"
         Start-Process powershell -WorkingDirectory $backend -ArgumentList @(
@@ -123,7 +123,7 @@ if ($useGo) {
     }
 } else {
     if ((Invoke-Native { docker compose -f $compose up -d } -Quiet) -ne 0) {
-        Fail "Docker could not start the database and API. Check that backend\.env exists and contains DEV_DB_PASSWORD (see docs\20-running-locally.md)."
+        Fail "Docker could not start the database and API. Check that backend\.env exists and contains DEV_DB_PASSWORD (see backend\README.md)."
     }
     Say "waiting for the API (the first start after an update compiles it, about a minute)"
     if (-not (Wait-Until { Test-Api } 300)) {

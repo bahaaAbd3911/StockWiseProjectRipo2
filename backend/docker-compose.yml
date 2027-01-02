@@ -1,6 +1,6 @@
 # The whole platform on one server: PostgreSQL, migrations, the API, and the
 # web server (Caddy + the built React app, HTTPS with automatic certificates).
-# Every store - subdomains and custom domains - is served by these same containers.
+# Every store (a subdomain each) is served by these same containers.
 #
 #   cp .env.production.example .env.production   # fill it in
 #   docker compose --env-file .env.production up -d --build

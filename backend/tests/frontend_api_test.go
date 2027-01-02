@@ -192,12 +192,11 @@ func TestAdminUsers(t *testing.T) {
 	must(t, 409, "DELETE", "/api/admin/users/"+adminID, admin, nil)
 	must(t, 409, "PUT", "/api/admin/users/"+adminID, admin, J{"first_name": "A", "last_name": "B", "email": "users-admin@example.com", "role": "super_admin", "is_active": false})
 
-	// A plain admin (Nadia) runs the shop but cannot touch staff, settings or domains.
+	// A plain admin (Nadia) runs the shop but cannot touch staff or settings.
 	nadiaAdmin := login(t, "nadia@example.com", "newpassword1")
 	must(t, 200, "GET", "/api/admin/users", nadiaAdmin, nil)
 	must(t, 200, "GET", "/api/admin/orders", nadiaAdmin, nil)
 	must(t, 403, "PUT", "/api/admin/settings", nadiaAdmin, J{"storeName": "Hijacked"})
-	must(t, 403, "GET", "/api/admin/domains", nadiaAdmin, nil)
 	must(t, 403, "POST", "/api/admin/users", nadiaAdmin, J{"first_name": "S", "last_name": "T", "email": "staff2@example.com", "password": "password123", "role": "admin"})
 	must(t, 403, "PUT", "/api/admin/users/"+adminID, nadiaAdmin, J{"first_name": "A", "last_name": "B", "email": "users-admin@example.com", "role": "customer"})
 	must(t, 403, "DELETE", "/api/admin/users/"+adminID, nadiaAdmin, nil)
@@ -212,7 +211,8 @@ func TestAdminUsers(t *testing.T) {
 	// The owner can hand out the owner role, and then the new owner can manage staff.
 	must(t, 200, "PUT", "/api/admin/users/"+nid, admin, J{"first_name": "Nadia", "last_name": "H", "email": "nadia@example.com", "role": "super_admin"})
 	nadiaOwner := login(t, "nadia@example.com", "newpassword1")
-	must(t, 200, "GET", "/api/admin/domains", nadiaOwner, nil)
+	staff := id(obj(must(t, 201, "POST", "/api/admin/users", nadiaOwner, J{"first_name": "S", "last_name": "T", "email": "staff2@example.com", "password": "password123", "role": "admin"})))
+	must(t, 200, "DELETE", "/api/admin/users/"+staff, nadiaOwner, nil)
 	must(t, 200, "PUT", "/api/admin/users/"+nid, admin, J{"first_name": "Nadia", "last_name": "H", "email": "nadia@example.com", "role": "admin"})
 
 	// Details: user, orders, favorites.

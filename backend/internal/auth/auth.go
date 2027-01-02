@@ -15,7 +15,7 @@ import (
 const (
 	RoleCustomer   = "customer"
 	RoleAdmin      = "admin"
-	RoleSuperAdmin = "super_admin" // store owner: everything an admin can do, plus staff, settings and domains
+	RoleSuperAdmin = "super_admin" // store owner: everything an admin can do, plus staff and settings
 )
 
 // ValidRole reports whether r is one of the roles above.

@@ -100,7 +100,7 @@ func RequireAdmin(next http.Handler) http.Handler {
 }
 
 // RequireSuperAdmin must run after Authenticate. It lets only the store owner
-// (super_admin) through: store settings and domains. Other users get 403.
+// (super_admin) through: store settings. Other users get 403.
 func RequireSuperAdmin(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		id, ok := auth.FromContext(r.Context())

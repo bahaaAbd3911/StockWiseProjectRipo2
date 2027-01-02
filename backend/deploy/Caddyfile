@@ -1,7 +1,6 @@
 # Caddy is the front door of the whole platform: one server, every store.
 #
 #   ahmad.myplatform.com, omar.myplatform.com   stores (subdomains)
-#   shop.example.com                           a store's verified custom domain
 #   admin.myplatform.com                       the platform super admin
 #
 # For every host it serves the same React app (built into /srv), and sends
@@ -9,13 +8,13 @@
 #
 # HTTPS certificates are obtained on demand, at the first visit of a host -
 # but only after the API confirms the host is really served
-# (/internal/tls-check: a store subdomain, a verified custom domain of an
-# active store, the platform admin or the bare platform domain). Random
+# (/internal/tls-check: the subdomain of an active store, the platform admin
+# or the bare platform domain). Random
 # names pointed at the server never get a certificate.
 #
 # Note: Let's Encrypt issues at most 50 certificates per week per registered
 # domain. With many store subdomains, switch them to one wildcard certificate
-# (*.myplatform.com) - see docs/21-deployment-and-operations.md, "Many stores".
+# (*.myplatform.com).
 
 {
 	email {$ACME_EMAIL}

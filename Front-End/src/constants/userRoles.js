@@ -1,6 +1,6 @@
 // Must match the roles the backend accepts (customer, admin, super_admin).
 // super_admin is the store owner: everything an admin can do, plus staff
-// accounts, store settings and domains.
+// accounts and store settings.
 export const USER_ROLES = {
   super_admin: { en: "Super Admin", ar: "المدير العام", tone: "orange" },
   admin: { en: "Admin", ar: "مدير", tone: "purple" },

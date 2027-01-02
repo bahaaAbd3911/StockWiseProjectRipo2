@@ -11,7 +11,7 @@ COPY Front-End/package.json Front-End/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY Front-End/ ./
 # The app calls /api on its own address, so no API URL is baked in: one
-# build serves every store and every custom domain.
+# build serves every store.
 RUN npm run build
 
 # ---- serve ----

@@ -5,7 +5,6 @@ import {
   faCartShopping,
   faUsers,
   faGear,
-  faGlobe,
   faTicket,
   faTags,
   faBoxesStacked,
@@ -27,7 +26,6 @@ export const translations = {
     emails: "Emails",
     website: "WEBSITE",
     settings: "Store Settings",
-    domains: "Domains",
     backToStore: "Back to Store",
     logout: "Logout",
   },
@@ -45,7 +43,6 @@ export const translations = {
     emails: "رسائل البريد",
     website: "إعدادات الموقع",
     settings: "إعدادات المتجر",
-    domains: "النطاقات",
     backToStore: "العودة إلى المتجر",
     logout: "تسجيل الخروج",
   },
@@ -68,5 +65,4 @@ export const mainPages = [
 
 export const websitePages = [
   { key: "settings", path: "/admin/settings", icon: faGear },
-  { key: "domains", path: "/admin/domains", icon: faGlobe },
 ];

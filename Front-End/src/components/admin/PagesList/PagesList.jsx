@@ -84,7 +84,7 @@ function PagesList() {
 
         <nav className={styles.navigation}>
           <div className={styles.pagesGroup}>{mainPages.map(renderLink)}</div>
-          {/* Store settings and domains are for the store owner (super admin) only. */}
+          {/* Store settings are for the store owner (super admin) only. */}
           {isSuperAdmin && (
             <div className={styles.websiteGroup}>
               <p className={styles.groupTitle}>{t.website}</p>

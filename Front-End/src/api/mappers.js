@@ -1,5 +1,5 @@
 // Converts API (snake_case) objects into the shapes the components use, and back.
-// Backend shapes: see docs/19-api-reference.md.
+// Backend shapes: see backend/internal/models.
 
 const num = (value) => Number(value) || 0;
 

@@ -7,7 +7,6 @@ package routes
 import (
 	"database/sql"
 	"net/http"
-	"net/url"
 	"strings"
 
 	"ecommerce-backend/internal/auth"
@@ -27,31 +26,11 @@ import (
 // StoreURL is a store's public frontend address: the default store (and any
 // store when no platform is configured) uses FRONTEND_URL; others STORE_URL
 // with their slug, e.g. https://ahmad.myplatform.com.
-// A store with a verified main custom domain uses that domain.
 func StoreURL(cfg config.Config, s tenant.Store) string {
-	if s.PrimaryDomain != "" {
-		scheme := "https"
-		if strings.HasPrefix(cfg.FrontendURL, "http://") {
-			scheme = "http"
-		}
-		return scheme + "://" + s.PrimaryDomain
-	}
 	if cfg.StoreURL == "" || s.Slug == "" || s.Slug == cfg.DefaultStore {
 		return cfg.FrontendURL
 	}
 	return strings.ReplaceAll(cfg.StoreURL, "{slug}", s.Slug)
-}
-
-// StoreHost is a store's host name on the platform (what a custom domain's
-// CNAME record points to), e.g. ahmad.myplatform.com.
-func StoreHost(cfg config.Config, s tenant.Store) string {
-	if cfg.PlatformDomain != "" && s.Slug != "" {
-		return s.Slug + "." + cfg.PlatformDomain
-	}
-	if u, err := url.Parse(cfg.FrontendURL); err == nil {
-		return u.Hostname()
-	}
-	return ""
 }
 
 // App is the assembled application.
@@ -179,7 +158,7 @@ func New(db *sql.DB, cfg config.Config, mailer mail.Mailer) (*App, error) {
 	admin := func(pattern string, h httpx.HandlerFunc) {
 		mux.Handle(pattern, authenticate(middleware.RequireAdmin(httpx.Handle(h))))
 	}
-	// owner: the store owner only (role super_admin): store settings and domains.
+	// owner: the store owner only (role super_admin): store settings.
 	owner := func(pattern string, h httpx.HandlerFunc) {
 		mux.Handle(pattern, authenticate(middleware.RequireSuperAdmin(httpx.Handle(h))))
 	}
@@ -338,15 +317,8 @@ func New(db *sql.DB, cfg config.Config, mailer mail.Mailer) (*App, error) {
 	admin("PUT /api/admin/users/{id}", adminUsers.Update)
 	admin("DELETE /api/admin/users/{id}", adminUsers.Delete)
 
-	// Custom domains (store owner), and the HTTPS check Caddy asks before issuing a certificate
-	domains := handlers.NewDomainHandler(services.NewDomainService(repository.NewDomainRepository(db), resolver, cfg.PlatformDomain,
-		func(s tenant.Store) string { return StoreHost(cfg, s) }), resolver, cfg.PlatformAdminHost)
-	owner("GET /api/admin/domains", domains.List)
-	owner("POST /api/admin/domains", domains.Add)
-	owner("POST /api/admin/domains/{id}/verify", domains.Verify)
-	owner("POST /api/admin/domains/{id}/primary", domains.SetPrimary)
-	owner("DELETE /api/admin/domains/{id}", domains.Delete)
-	public("GET /internal/tls-check", domains.TLSCheck)
+	// The HTTPS check Caddy asks before issuing a certificate
+	public("GET /internal/tls-check", handlers.NewTLSHandler(resolver, cfg.PlatformAdminHost).Check)
 
 	// Coupons (admin)
 	admin("GET /api/admin/coupons", coupons.AdminList)

@@ -2,7 +2,6 @@ package tests
 
 import (
 	"bytes"
-	"context"
 	"mime/multipart"
 	"net/http"
 	"os"
@@ -10,8 +9,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-
-	"ecommerce-backend/internal/services"
 )
 
 // ---------- step 3: store customization ----------
@@ -130,94 +127,22 @@ func TestUploadsArePerStore(t *testing.T) {
 	}
 }
 
-// ---------- step 4: custom domains ----------
+// ---------- HTTPS certificates ----------
 
-func TestCustomDomains(t *testing.T) {
+// Caddy asks before it gets a certificate: only hosts the platform serves pass.
+func TestCertificatesOnlyForServedHosts(t *testing.T) {
 	requireServer(t)
-	storeID, host := newStore(t, "domainshop", "active")
-	admin := adminOn(t, host, storeID, "domain-admin@example.com")
-	mustOn(t, host, 200, "PUT", "/api/admin/settings", admin, J{"storeName": "Domain Shop"})
-
-	// Stand in for DNS: which TXT records exist.
-	txt := map[string][]string{}
-	realLookup := services.LookupTXT
-	services.LookupTXT = func(_ context.Context, name string) ([]string, error) { return txt[name], nil }
-	defer func() { services.LookupTXT = realLookup }()
-
-	for name, bad := range map[string]string{
-		"not a domain":   "not a domain",
-		"platform's own": "other." + testPlatformDomain,
-		"an IP":          "203.0.113.5",
-		"no top level":   "localhost",
-	} {
-		if s, res := callOn(t, host, "POST", "/api/admin/domains", admin, J{"domain": bad}); s != 400 {
-			t.Errorf("%s: want 400, got %d %v", name, s, res)
-		}
-	}
-	d := obj(mustOn(t, host, 201, "POST", "/api/admin/domains", admin, J{"domain": "https://Shop.Example.TEST/"}))
-	dns := obj(d["dns"])
-	if d["domain"] != "shop.example.test" || d["verified"] != false ||
-		dns["txt_name"] != "_stockwise-verify.shop.example.test" || !strings.HasPrefix(str(dns["txt_value"]), "stockwise-verify=") ||
-		dns["cname_target"] != "domainshop."+testPlatformDomain {
-		t.Fatalf("added domain with DNS instructions: %v", d)
-	}
-	mustOn(t, host, 409, "POST", "/api/admin/domains", admin, J{"domain": "shop.example.test"})
-
-	// Not verified yet: the domain serves nothing and gets no certificate.
-	mustOn(t, "shop.example.test", 200, "GET", "/api/settings", "", nil) // falls back to the default store...
-	if s := obj(mustOn(t, "shop.example.test", 200, "GET", "/api/settings", "", nil)); s["storeName"] == "Domain Shop" {
-		t.Fatal("an unverified domain must not serve the store")
-	}
+	storeID, host := newStore(t, "certshop", "active")
 	tls := func(domain string) int {
 		s, _ := call(t, "GET", "/internal/tls-check?domain="+domain, "", nil)
 		return s
 	}
-	if tls("shop.example.test") != 404 {
-		t.Fatal("no certificate before verification")
-	}
-	mustOn(t, host, 409, "POST", "/api/admin/domains/"+id(d)+"/verify", admin, nil)  // no TXT record yet
-	mustOn(t, host, 409, "POST", "/api/admin/domains/"+id(d)+"/primary", admin, nil) // must be verified first
-
-	// The owner publishes the TXT record; verification succeeds.
-	txt[str(dns["txt_name"])] = []string{"other=1", str(dns["txt_value"])}
-	if v := obj(mustOn(t, host, 200, "POST", "/api/admin/domains/"+id(d)+"/verify", admin, nil)); v["verified"] != true {
-		t.Fatalf("verification: %v", v)
-	}
-	if s := obj(mustOn(t, "shop.example.test", 200, "GET", "/api/settings", "", nil)); s["storeName"] != "Domain Shop" {
-		t.Fatalf("a verified domain serves its store: %v", s)
-	}
-	if tls("shop.example.test") != 200 || tls("domainshop."+testPlatformDomain) != 200 || tls(platformHost) != 200 ||
+	if tls(host) != 200 || tls(platformHost) != 200 ||
 		tls("random.example.org") != 404 || tls("nosuchstore."+testPlatformDomain) != 404 {
 		t.Fatal("certificates only for hosts the platform serves")
 	}
-
-	// Main domain: emails link to it.
-	mustOn(t, host, 200, "POST", "/api/admin/domains/"+id(d)+"/primary", admin, nil)
-	mustOn(t, "shop.example.test", 201, "POST", "/api/register", "", J{
-		"first_name": "Dana", "last_name": "M", "email": "dana@example.com", "password": "password123", "phone": "0791234567",
-	})
-	waitForMail(t, outbox, "dana@example.com", "Confirm your email", 1)
-	if m := outbox.about("dana@example.com", "Confirm your email")[0]; !strings.Contains(m.Text, "http://shop.example.test/verify-email?token=") {
-		t.Fatalf("emails should link to the main domain: %s", m.Text)
-	}
-
-	// Another store cannot see or remove it.
-	otherID, other := newStore(t, "domainthief", "active")
-	thief := adminOn(t, other, otherID, "thief-admin@example.com")
-	if list := arr(mustOn(t, other, 200, "GET", "/api/admin/domains", thief, nil)); len(list) != 0 {
-		t.Fatalf("another store's domains are visible: %v", list)
-	}
-	mustOn(t, other, 404, "DELETE", "/api/admin/domains/"+id(d), thief, nil)
-	mustOn(t, other, 404, "POST", "/api/admin/domains/"+id(d)+"/verify", thief, nil)
-
-	// Suspended stores get no certificates; removing the domain stops it serving.
 	testDB.Exec(`UPDATE stores SET status = 'suspended' WHERE id = $1`, storeID)
-	if tls("shop.example.test") != 404 {
+	if tls(host) != 404 {
 		t.Fatal("no certificate for a suspended store")
-	}
-	testDB.Exec(`UPDATE stores SET status = 'active' WHERE id = $1`, storeID)
-	mustOn(t, host, 200, "DELETE", "/api/admin/domains/"+id(d), admin, nil)
-	if s := obj(mustOn(t, "shop.example.test", 200, "GET", "/api/settings", "", nil)); s["storeName"] == "Domain Shop" {
-		t.Fatal("a removed domain must stop serving the store")
 	}
 }

@@ -1,8 +1,8 @@
 // Texts of the Privacy Policy and Terms pages (/client/privacy, /client/terms).
 // {store} is replaced by the store's name.
 //
-// They describe what this platform really does with data (see docs/07, 08,
-// 13). They are a starting point, NOT legal advice: have them reviewed for
+// They describe what this platform really does with data.
+// They are a starting point, NOT legal advice: have them reviewed for
 // the country the store sells in before relying on them.
 
 export const LEGAL_UPDATED = "2026-11-28";

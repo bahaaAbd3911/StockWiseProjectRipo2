@@ -32,7 +32,6 @@ const UserProfile = lazy(() => import("./Pages/admin/UserProfile/UserProfile"));
 const StoreSettings = lazy(
   () => import("./Pages/admin/StoreSettings/StoreSettings"),
 );
-const Domains = lazy(() => import("./Pages/admin/Domains/Domains"));
 const Coupons = lazy(() => import("./Pages/admin/Sales/Coupons"));
 const Offers = lazy(() => import("./Pages/admin/Sales/Offers"));
 const Bundles = lazy(() => import("./Pages/admin/Sales/Bundles"));
@@ -92,7 +91,6 @@ function App() {
             <Route path="users" element={<Users />} />
             <Route path="users/:userId" element={<UserProfile />} />
             <Route path="settings" element={<OwnerGuard><StoreSettings /></OwnerGuard>} />
-            <Route path="domains" element={<OwnerGuard><Domains /></OwnerGuard>} />
             <Route path="coupons" element={<Coupons />} />
             <Route path="offers" element={<Offers />} />
             <Route path="bundles" element={<Bundles />} />

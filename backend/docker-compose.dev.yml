@@ -28,7 +28,7 @@
 #   DATABASE_URL=postgres://postgres:<DEV_DB_PASSWORD>@localhost:5433/ecommerce?sslmode=disable
 #
 # The data lives in the Docker volume "stockwise-dev_pgdata". Deleting that
-# volume deletes the data: back it up first (docs/20-running-locally.md).
+# volume deletes the data: back it up first (README.md).
 name: stockwise-dev
 
 services:

@@ -1,7 +1,7 @@
 // Package tenant knows which store a request belongs to.
 //
 // The store is decided by the server from the host name the visitor used
-// (ahmad.myplatform.com -> store "ahmad"; later also custom domains), never
+// (ahmad.myplatform.com -> store "ahmad"), never
 // from a value the client sends. It travels in the request context; the
 // database layer reads it from there and sets app.store_id on the connection,
 // and PostgreSQL's row-level security then only shows that store's rows.
@@ -17,9 +17,6 @@ type Store struct {
 	Status   string `json:"status"` // active | suspended
 	Currency string `json:"currency"`
 	Timezone string `json:"timezone"`
-	// PrimaryDomain is the store's verified main custom domain, if any (its
-	// address in emails), e.g. shop.example.com.
-	PrimaryDomain string `json:"primary_domain"`
 }
 
 const (

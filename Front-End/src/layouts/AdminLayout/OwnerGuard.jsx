@@ -4,7 +4,7 @@ import { AuthContext } from "../../context/AuthContext";
 import { useLang } from "../../hooks/useLang";
 import AccessNotice from "../../components/common/AccessNotice/AccessNotice";
 
-// Pages only the store owner (super admin) may open: store settings and domains.
+// Pages only the store owner (super admin) may open: store settings.
 // Runs inside AdminGuard, so the user is already a signed-in admin here.
 // (The backend enforces the same rule on those API calls.)
 export default function OwnerGuard({ children }) {
